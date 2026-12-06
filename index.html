@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMS Pro | Clinical Antimicrobial Stewardship Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        body.rtl-mode { font-family: 'Cairo', 'Inter', sans-serif; }
+        .tab-active { border-bottom: 3px solid #0284c7; color: #0284c7; font-weight: 600; }
+        /* Hide scrollbar for clean horizontal tab scrolling on mobile */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+            <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                <div class="bg-sky-600 text-white p-2.5 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-shield-virus text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2 rtl:space-x-reverse">
+                        <h1 class="text-xl font-bold text-slate-900 leading-tight" data-i18n="appTitle">AMS Pro</h1>
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200" data-i18n="ksaBadge">KSA / MOH Edition</span>
+                    </div>
+                    <p class="text-xs text-slate-500" data-i18n="appSubtitle">Point-of-Care Antimicrobial Stewardship &bull; Saudi Clinical Context</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 rtl:space-x-reverse">
+                <button onclick="toggleLanguage()" id="lang-toggle-btn" class="text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-full shadow-sm transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-globe"></i>
+                    <span id="lang-btn-text">العربية</span>
+                </button>
+                <span class="hidden sm:inline-flex items-center text-xs font-medium bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-full border border-emerald-200" data-i18n="cbahiBadge">
+                    <i class="fa-solid fa-hospital-user mx-1"></i> CBAHI & MOH Aligned
+                </span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="max-w-6xl mx-auto px-4 flex space-x-6 rtl:space-x-reverse text-sm text-slate-600 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('guidelines')" id="tab-guidelines" class="py-3 whitespace-nowrap tab-active transition-colors">
+                <i class="fa-solid fa-book-medical mx-1.5"></i><span data-i18n="tabGuidelines">Empiric & Endemic</span>
+            </button>
+            <button onclick="switchTab('restricted')" id="tab-restricted" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-lock mx-1.5"></i><span data-i18n="tabRestricted">KSA Restricted List (CBAHI)</span>
+            </button>
+            <button onclick="switchTab('pathogens')" id="tab-pathogens" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-bacterium mx-1.5"></i><span data-i18n="tabPathogens">Bug-to-Drug (CRE/MDRO)</span>
+            </button>
+            <button onclick="switchTab('genomics')" id="tab-genomics" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-dna mx-1.5"></i><span data-i18n="tabGenomics">Genomics & Rapid PCR</span>
+            </button>
+            <button onclick="switchTab('antibiogram')" id="tab-antibiogram" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-table-cells mx-1.5"></i><span data-i18n="tabAntibiogram">Local Antibiogram</span>
+            </button>
+            <button onclick="switchTab('interactions')" id="tab-interactions" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-layer-group mx-1.5"></i><span data-i18n="tabInteractions">Duplicate & Safety Check</span>
+            </button>
+            <button onclick="switchTab('allergy')" id="tab-allergy" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-allergies mx-1.5"></i><span data-i18n="tabAllergy">PCN Allergy & PEN-FAST</span>
+            </button>
+            <button onclick="switchTab('ivpo')" id="tab-ivpo" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-pills mx-1.5"></i><span data-i18n="tabIvpo">IV-to-PO Switch</span>
+            </button>
+            <button onclick="switchTab('calculator')" id="tab-calculator" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-calculator mx-1.5"></i><span data-i18n="tabCalculator">Renal Dosing (CrCl)</span>
+            </button>
+            <button onclick="switchTab('vanco')" id="tab-vanco" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-vial mx-1.5"></i><span data-i18n="tabVanco">Vancomycin AUC/MIC</span>
+            </button>
+            <button onclick="switchTab('peds')" id="tab-peds" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-child-reaching mx-1.5"></i><span data-i18n="tabPeds">Pediatric Dosing</span>
+            </button>
+            <button onclick="switchTab('surgery')" id="tab-surgery" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-scalpel mx-1.5"></i><span data-i18n="tabSurgery">Surgical Prophylaxis</span>
+            </button>
+            <button onclick="switchTab('timeout')" id="tab-timeout" class="py-3 whitespace-nowrap hover:text-sky-600 transition-colors">
+                <i class="fa-solid fa-stopwatch mx-1.5"></i><span data-i18n="tabTimeout">48h Timeout & Note</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- TAB 1: EMPIRIC GUIDELINES -->
+        <section id="view-guidelines" class="space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="empHeading">Empiric Therapy Selector</h2>
+                        <p class="text-sm text-slate-500" data-i18n="empSub">Evidence-based first-line regimens, beta-lactam allergy alternatives, and durations.</p>
+                    </div>
+                    <div class="relative w-full md:w-80">
+                        <input type="text" id="searchInput" onkeyup="filterGuidelines()" placeholder="Search syndrome, bug, or drug..." 
+                               class="w-full pl-10 pr-4 rtl:pr-10 rtl:pl-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <i class="fa-solid fa-search absolute left-3.5 rtl:left-auto rtl:right-3.5 top-2.5 text-slate-400"></i>
+                    </div>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap gap-2 mb-6" id="category-pills">
+                    <button onclick="setCategory('All')" class="cat-pill bg-sky-600 text-white px-3 py-1 rounded-full text-xs font-medium transition-colors">All Syndromes</button>
+                    <button onclick="setCategory('Respiratory')" class="cat-pill bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-full text-xs font-medium transition-colors">Respiratory</button>
+                    <button onclick="setCategory('Genitourinary')" class="cat-pill bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-full text-xs font-medium transition-colors">Genitourinary</button>
+                    <button onclick="setCategory('Skin & Soft Tissue')" class="cat-pill bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-full text-xs font-medium transition-colors">Skin & Soft Tissue</button>
+                    <button onclick="setCategory('Gastrointestinal')" class="cat-pill bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-full text-xs font-medium transition-colors">Intra-Abdominal</button>
+                    <button onclick="setCategory('Sepsis / Critical Care')" class="cat-pill bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-full text-xs font-medium transition-colors">Sepsis / ICU</button>
+                    <button onclick="setCategory('KSA Endemic / Hajj')" class="cat-pill bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 px-3 py-1 rounded-full text-xs font-medium transition-colors">KSA Endemic & Hajj</button>
+                </div>
+
+                <!-- Guidelines Grid -->
+                <div id="guidelines-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW TAB: SAUDI MOH / CBAHI RESTRICTED ANTIMICROBIAL POLICY -->
+        <section id="view-restricted" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Formulary Tier Classification -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900" data-i18n="ksaHeading">Saudi MOH / CBAHI Antimicrobial Restriction Tiers</h2>
+                            <p class="text-sm text-slate-500" data-i18n="ksaSub">Aligned with WHO AWaRe & Saudi National Antimicrobial Stewardship Standards.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <span class="font-bold text-emerald-900 uppercase block mb-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Tier 1: Unrestricted</span>
+                            <p class="text-emerald-800 mb-2">Available for general prescribing without pre-authorization:</p>
+                            <ul class="space-y-1 text-emerald-900 font-medium">
+                                <li>&bull; Amoxicillin / Augmentin</li>
+                                <li>&bull; Cefazolin / Cefuroxime</li>
+                                <li>&bull; Ceftriaxone (non-ICU)</li>
+                                <li>&bull; Doxycycline / Azithromycin</li>
+                                <li>&bull; Nitrofurantoin / Metronidazole</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                            <span class="font-bold text-amber-900 uppercase block mb-1.5"><i class="fa-solid fa-eye mr-1"></i>Tier 2: Controlled (48h Audit)</span>
+                            <p class="text-amber-800 mb-2">Initial dose dispensed; requires ASP/ID review within 48h:</p>
+                            <ul class="space-y-1 text-amber-900 font-medium">
+                                <li>&bull; Piperacillin-Tazobactam</li>
+                                <li>&bull; Cefepime / Ceftazidime</li>
+                                <li>&bull; Vancomycin IV / Teicoplanin</li>
+                                <li>&bull; Ciprofloxacin / Levofloxacin</li>
+                                <li>&bull; Ertapenem</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+                            <span class="font-bold text-rose-900 uppercase block mb-1.5"><i class="fa-solid fa-lock mr-1"></i>Tier 3: Restricted (ID Approval)</span>
+                            <p class="text-rose-800 mb-2">Requires Infectious Disease / ASP Pharmacist approval prior to release (1st stat dose allowed in septic shock):</p>
+                            <ul class="space-y-1 text-rose-900 font-medium">
+                                <li>&bull; Meropenem / Imipenem-Cilastatin</li>
+                                <li>&bull; Ceftazidime-Avibactam / Ceftolozane-Tazo</li>
+                                <li>&bull; Colistin / Tigecycline</li>
+                                <li>&bull; Linezolid / Daptomycin</li>
+                                <li>&bull; Caspofungin / Voriconazole / Liposomal AmB</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
+                        <strong>CBAHI MM.41 / IPC Compliance Note:</strong> In life-threatening sepsis/septic shock, pharmacy releases the <strong>first stat dose immediately</strong> so administration within 1 hour is never delayed; formal ID pre-authorization must be completed within 24 hours.
+                    </div>
+                </div>
+
+                <!-- ID Pre-Authorization Justification Builder -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="text-base font-bold text-slate-900">ID Pre-Authorization Request</h3>
+                    <p class="text-xs text-slate-500">Generate a structured approval summary for ID Consultant / ASP Pharmacist review.</p>
+
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Restricted Agent Requested</label>
+                            <select id="auth-drug" onchange="generateAuthNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                                <option value="Meropenem 1g IV q8h">Meropenem</option>
+                                <option value="Ceftazidime-Avibactam 2.5g IV q8h">Ceftazidime-Avibactam (CRE)</option>
+                                <option value="Colistin (CMS) IV">Colistin (CRAB / CRE)</option>
+                                <option value="Linezolid 600mg IV/PO q12h">Linezolid</option>
+                                <option value="Daptomycin 8mg/kg IV q24h">Daptomycin</option>
+                                <option value="Tigecycline 100mg load then 50mg q12h">Tigecycline</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Clinical Justification</label>
+                            <select id="auth-reason" onchange="generateAuthNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                                <option value="Confirmed ESBL / CRE / MDRO on culture & susceptibility">Confirmed MDRO / ESBL / CRE Culture</option>
+                                <option value="Septic shock with prior ESBL/MDRO colonization (<90 days)">Septic Shock + Prior MDRO History</option>
+                                <option value="Failure of first-line therapy after >=48-72h">Clinical Failure on First-Line Agent</option>
+                                <option value="Severe beta-lactam / vancomycin intolerance or AKI">Contraindication / AKI to Standard Agent</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Culture / Lab Summary</label>
+                            <input type="text" id="auth-micro" oninput="generateAuthNote()" placeholder="e.g., Blood Cx: K. pneumoniae (OXA-48+)" class="w-full p-2 border border-slate-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <textarea id="auth-output" rows="5" readonly class="w-full p-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-700"></textarea>
+
+                    <button onclick="copyAuthNote()" id="copy-auth-btn" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 rounded-lg transition-colors">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy ID Approval Request
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW TAB: BUG-TO-DRUG PATHOGEN NAVIGATOR -->
+        <section id="view-pathogens" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="bugHeading">Targeted Pathogen Therapy (Bug-to-Drug)</h2>
+                    <p class="text-sm text-slate-500" data-i18n="bugSub">Select an identified organism from blood, urine, or sputum cultures to narrow therapy.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Organism Selector List -->
+                    <div class="space-y-2" id="pathogen-list">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Organism Details Panel -->
+                    <div id="pathogen-detail" class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-6">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW TAB: GENOMICS & MOLECULAR STEWARDSHIP -->
+        <section id="view-genomics" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left/Main: Rapid PCR Resistance Gene Decoder -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-lg font-bold text-slate-900" data-i18n="genHeading">Rapid PCR Resistance Gene Decoder</h2>
+                            <span class="text-[11px] font-semibold bg-indigo-50 text-indigo-800 px-2.5 py-0.5 rounded-full border border-indigo-200">BioFire BCID2 / Xpert Carba-R</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-1" data-i18n="genSub">Select a detected resistance gene marker to guide immediate targeted therapy before phenotypic MICs return.</p>
+                    </div>
+                        <p class="text-sm text-slate-500 mt-1">Select a detected resistance gene marker to guide immediate targeted therapy before phenotypic MICs return.</p>
+                    </div>
+
+                    <!-- Gene Selector Pills -->
+                    <div class="flex flex-wrap gap-2" id="gene-selector-pills">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Gene Clinical Output Card -->
+                    <div id="gene-detail-card" class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right: Host Pharmacogenomics (PGx) & G6PD Screener -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-user-shield text-sky-600 mx-1.5"></i><span data-i18n="pgxHeading">Host Pharmacogenomics (PGx)</span></h3>
+                        <p class="text-xs text-slate-500 mt-1" data-i18n="pgxSub">Screen host genetic variants impacting antimicrobial safety and dosing in KSA.</p>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="antiHeading">Institutional Antibiogram (% Susceptible)</h2>
+                        <p class="text-sm text-slate-500" data-i18n="antiSub">Color-coded cumulative susceptibility data to guide empiric selection before cultures return.</p>
+                    </div>
+
+                        <div id="pgx-output" class="p-4 rounded-xl border space-y-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: LOCAL ANTIBIOGRAM -->
+        <section id="view-antibiogram" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Institutional Antibiogram (% Susceptible)</h2>
+                        <p class="text-sm text-slate-500">Color-coded cumulative susceptibility data to guide empiric selection before cultures return.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 transition-colors">
+                            <i class="fa-solid fa-file-csv mr-1.5 text-sky-600"></i>Import Custom CSV
+                            <input type="file" id="csvUpload" accept=".csv" onchange="handleCSVUpload(event)" class="hidden">
+                        </label>
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 mr-1.5"></span> &ge;80%</span>
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-400 mr-1.5"></span> 60–79%</span>
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-rose-500 mr-1.5"></span> &lt;60%</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs text-center">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Organism (Isolates)</th>
+                                <th class="px-3 py-3">Amp/Sulb</th>
+                                <th class="px-3 py-3">Cefazolin</th>
+                                <th class="px-3 py-3">Ceftriaxone</th>
+                                <th class="px-3 py-3">Cefepime</th>
+                                <th class="px-3 py-3">Pip/Tazo</th>
+                                <th class="px-3 py-3">Meropenem</th>
+                                <th class="px-3 py-3">Cipro</th>
+                                <th class="px-3 py-3">TMP-SMX</th>
+                                <th class="px-3 py-3">Nitrofurantoin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="antibiogram-body" class="divide-y divide-slate-200 bg-white">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400 mt-3"><i class="fa-solid fa-circle-info mr-1"></i> Note: Intrinsic resistance is marked as "R". Nitrofurantoin is applicable to uncomplicated lower urinary tract isolates only.</p>
+            </div>
+        </section>
+
+        <!-- NEW TAB: DUPLICATE SPECTRUM & TOXICITY CHECKER -->
+        <section id="view-interactions" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-4xl mx-auto">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="dupHeading">Duplicate Spectrum & Nephrotoxicity Auditor</h2>
+                    <p class="text-sm text-slate-500" data-i18n="dupSub">Select active inpatient antimicrobials to screen for redundant anaerobic/Gram-negative coverage or additive toxicity.</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mb-6" id="abx-checkbox-grid">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div id="audit-results" class="space-y-3">
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500 text-center">
+                        Select two or more antimicrobials above to run an automated stewardship spectrum audit.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PENICILLIN ALLERGY & PEN-FAST -->
+        <section id="view-allergy" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- PEN-FAST Calculator -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="allergyHeading">PEN-FAST Penicillin Allergy Risk Score</h2>
+                    <p class="text-sm text-slate-500 mb-5" data-i18n="allergySub">Validated clinical decision rule to identify low-risk penicillin allergies suitable for direct oral challenge or beta-lactam use.</p>
+
+                    <div class="space-y-3 mb-6">
+                        <label class="flex items-start p-3.5 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
+                            <input type="checkbox" id="pf-five" onchange="calcPenFast()" class="mt-1 h-4 w-4 text-sky-600 rounded">
+                            <div class="ml-3">
+                                <span class="block text-sm font-semibold text-slate-800">Five years or less since reaction? (+2 pts)</span>
+                                <span class="block text-xs text-slate-500">Or unknown time since reaction occurred.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start p-3.5 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
+                            <input type="checkbox" id="pf-anaphylaxis" onchange="calcPenFast()" class="mt-1 h-4 w-4 text-sky-600 rounded">
+                            <div class="ml-3">
+                                <span class="block text-sm font-semibold text-slate-800">Anaphylaxis or Angioedema? (+2 pts)</span>
+                                <span class="block text-xs text-slate-500">Immediate IgE-mediated airway/hemodynamic reaction, OR severe cutaneous adverse reaction (SCAR: SJS/TEN, DRESS, AGEP).</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start p-3.5 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
+                            <input type="checkbox" id="pf-treatment" onchange="calcPenFast()" class="mt-1 h-4 w-4 text-sky-600 rounded">
+                            <div class="ml-3">
+                                <span class="block text-sm font-semibold text-slate-800">Treatment required for reaction? (+1 pt)</span>
+                                <span class="block text-xs text-slate-500">Required epinephrine, antihistamines, steroids, or hospitalization.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="penfast-result" class="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm">PEN-FAST Score: <span id="pf-score">0</span> / 5</span>
+                            <span id="pf-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-200 text-emerald-900">Very Low Risk (&lt;1%)</span>
+                        </div>
+                        <p id="pf-recommendation" class="text-xs mt-1">Very low risk of positive penicillin allergy test. Consider direct amoxicillin challenge or standard beta-lactam therapy per institutional protocol.</p>
+                    </div>
+                </div>
+
+                <!-- Cross-Reactivity Clinical Pearls -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900">Beta-Lactam Cross-Reactivity Pearls</h2>
+                    <p class="text-sm text-slate-500">Cross-reactivity is driven by R1 side chains, not the beta-lactam ring itself.</p>
+
+                    <div class="p-4 bg-sky-50 border-l-4 border-sky-500 rounded-r-lg">
+                        <h3 class="font-bold text-sm text-sky-900">Cefazolin (Ancef) has NO shared R1 side chain</h3>
+                        <p class="text-xs text-sky-800 mt-1">Cefazolin can be safely administered to patients with non-SCAR penicillin allergies (including history of anaphylaxis) without prior skin testing.</p>
+                    </div>
+
+                    <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-lg">
+                        <h3 class="font-bold text-sm text-emerald-900">3rd/4th Gen Cephalosporins & Carbapenems</h3>
+                        <p class="text-xs text-emerald-800 mt-1">Ceftriaxone, Cefepime, and Meropenem have &lt;1% cross-reactivity with penicillins and are safe in most non-severe IgE-mediated allergies.</p>
+                    </div>
+
+                    <div class="p-4 bg-rose-50 border-l-4 border-rose-500 rounded-r-lg">
+                        <h3 class="font-bold text-sm text-rose-900">When to Strictly Avoid All Beta-Lactams</h3>
+                        <p class="text-xs text-rose-800 mt-1">History of severe delayed T-cell mediated reactions (SCARs): Stevens-Johnson Syndrome (SJS), TEN, DRESS, AGEP, or drug-induced organ injury (AIN/hepatitis).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: IV-TO-PO SWITCH -->
+        <section id="view-ivpo" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="ivpoHeading">IV-to-PO Antimicrobial Conversion Guide</h2>
+                <p class="text-sm text-slate-500 mb-6" data-i18n="ivpoSub">Switching early reduces catheter-related bloodstream infections, nursing workload, and length of stay.</p>
+
+                <!-- Eligibility Checklist Box -->
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 mb-6">
+                    <h3 class="text-sm font-bold text-sky-900 mb-2"><i class="fa-solid fa-check-double mr-1.5"></i>Standard Criteria for IV-to-PO Switch (All must be met):</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-sky-800">
+                        <div>&bull; Clinically improving & afebrile (T &lt; 38.0&deg;C) for &ge;24 hours</div>
+                        <div>&bull; Hemodynamically stable (no vasopressors, normal HR/BP)</div>
+                        <div>&bull; Functional GI tract (tolerating oral diet/meds, no ileus/malabsorption)</div>
+                        <div>&bull; Infection site does NOT require high IV tissue levels (e.g., exclude endocarditis, meningitis, osteomyelitis, undrained abscess)</div>
+                    </div>
+                </div>
+
+                <!-- High Bioavailability Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Antimicrobial</th>
+                                <th class="px-4 py-3">Oral Bioavailability</th>
+                                <th class="px-4 py-3">IV Regimen</th>
+                                <th class="px-4 py-3">Equivalent PO Regimen</th>
+                                <th class="px-4 py-3">Clinical Pearl</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white text-xs">
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Levofloxacin</td>
+                                <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">~99%</span></td>
+                                <td class="px-4 py-3">500–750 mg IV q24h</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">500–750 mg PO q24h</td>
+                                <td class="px-4 py-3 text-slate-600">Separate by 2h from Ca, Fe, Mg, Al, Zn, or tube feeds.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Linezolid</td>
+                                <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">~100%</span></td>
+                                <td class="px-4 py-3">600 mg IV q12h</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">600 mg PO q12h</td>
+                                <td class="px-4 py-3 text-slate-600">Identical AUC; check CBC weekly if duration &gt;14 days.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Metronidazole</td>
+                                <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">&gt;90%</span></td>
+                                <td class="px-4 py-3">500 mg IV q8h</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">500 mg PO q8h</td>
+                                <td class="px-4 py-3 text-slate-600">PO is preferred even in mild-moderate <em>C. difficile</em> (if vancomycin/fidaxomicin unavailable).</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Doxycycline</td>
+                                <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">&gt;90%</span></td>
+                                <td class="px-4 py-3">100 mg IV q12h</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">100 mg PO q12h</td>
+                                <td class="px-4 py-3 text-slate-600">Take upright with full glass of water to prevent pill esophagitis.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Fluconazole</td>
+                                <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">&gt;90%</span></td>
+                                <td class="px-4 py-3">200–400 mg IV q24h</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">200–400 mg PO q24h</td>
+                                <td class="px-4 py-3 text-slate-600">1:1 IV-to-PO ratio; check QTc and CYP3A4/2C9 interactions.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">TMP-SMX</td>
+                                <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">~90%</span></td>
+                                <td class="px-4 py-3">Based on TMP component</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">1–2 DS tabs PO q12h</td>
+                                <td class="px-4 py-3 text-slate-600">1 DS tab = 160 mg TMP / 800 mg SMX. Monitor K+ and SCr.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: RENAL DOSING CALCULATOR -->
+        <section id="view-calculator" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-2xl mx-auto">
+                <h2 class="text-lg font-bold text-slate-900 mb-1" data-i18n="calcHeading">Cockcroft-Gault Creatinine Clearance</h2>
+                <p class="text-sm text-slate-500 mb-6" data-i18n="calcSub">Estimate CrCl to guide renal dose adjustments for antimicrobials.</p>
+
+                <!-- Inline Validation Banner -->
+                <div id="calc-error" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium rounded-lg">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Please enter valid positive numbers for Age, Weight, and Serum Creatinine.
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="vancoHeading">Vancomycin Empiric & AUC<sub>24</sub>/MIC Estimator</h2>
+                        <p class="text-sm text-slate-500" data-i18n="vancoSub">ASHP/IDSA 2020 Guideline-aligned targeting AUC<sub>24</sub>/MIC of 400–600 mg&middot;h/L (assuming MIC = 1 mg/L).</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Age (Years)</label>
+                        <input type="number" id="calc-age" placeholder="e.g., 68" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Dosing Weight (kg)</label>
+                        <input type="number" id="calc-weight" placeholder="e.g., 72" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Serum Creatinine (mg/dL)</label>
+                        <input type="number" step="0.1" id="calc-scr" placeholder="e.g., 1.6" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                </div>
+
+                <button onclick="calculateCrCl()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-lg transition-colors shadow-sm">
+                    Calculate CrCl & Dosing Alerts
+                </button>
+
+                <!-- Result Box -->
+                <div id="calc-result" class="hidden mt-6 p-5 bg-sky-50 border border-sky-200 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-sky-900">Estimated Creatinine Clearance:</span>
+                        <span id="crcl-value" class="text-2xl font-bold text-sky-700">-- mL/min</span>
+                    </div>
+                    <p id="crcl-advice" class="text-xs text-sky-900 mt-3 border-t border-sky-200 pt-3 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: VANCOMYCIN AUC/MIC PK ESTIMATOR -->
+        <section id="view-vanco" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Vancomycin Empiric & AUC<sub>24</sub>/MIC Estimator</h2>
+                        <p class="text-sm text-slate-500">ASHP/IDSA 2020 Guideline-aligned targeting AUC<sub>24</sub>/MIC of 400–600 mg&middot;h/L (assuming MIC = 1 mg/L).</p>
+                    </div>
+                    <span class="text-xs font-semibold bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-full border border-indigo-200">
+                        Population PK (Matzke)
+                    </span>
+                </div>
+
+                <div id="vanco-error" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium rounded-lg">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Please enter valid Actual Body Weight (kg) and Creatinine Clearance (mL/min).
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Actual Body Weight (kg)</label>
+                        <input type="number" id="vanco-wt" placeholder="e.g., 80" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Estimated CrCl (mL/min)</label>
+                        <input type="number" id="vanco-crcl" placeholder="e.g., 75" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Infection Severity</label>
+                        <select id="vanco-severity" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white">
+                            <option value="standard">Standard (Cellulitis / Pneumonia)</option>
+                            <option value="severe">Severe / Deep-Seated (Bacteremia / Endocarditis / Meningitis)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="calculateVancomycin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition-colors shadow-sm">
+                    Estimate Loading Dose, Maintenance Regimen & Predicted AUC<sub>24</sub>
+                </button>
+
+                <!-- Vancomycin Results -->
+                <div id="vanco-result" class="hidden mt-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                            <span class="block text-xs font-semibold text-slate-500 uppercase">Loading Dose (x1)</span>
+                            <span id="vanco-load" class="block text-xl font-bold text-slate-900 mt-1">-- mg</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5">25–30 mg/kg (Max 3,000 mg)</span>
+                        </div>
+                        <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-xl">
+                            <span class="block text-xs font-semibold text-indigo-800 uppercase">Suggested Maintenance</span>
+                            <span id="vanco-maint" class="block text-xl font-bold text-indigo-900 mt-1">-- mg q--h</span>
+                            <span class="block text-[11px] text-indigo-700 mt-0.5">15–20 mg/kg/dose</span>
+                        </div>
+                        <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <span class="block text-xs font-semibold text-emerald-800 uppercase">Predicted AUC<sub>24</sub></span>
+                            <span id="vanco-auc" class="block text-xl font-bold text-emerald-900 mt-1">-- mg&middot;h/L</span>
+                            <span class="block text-[11px] text-emerald-700 mt-0.5">Target: 400–600 mg&middot;h/L</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg text-xs text-amber-900 space-y-1">
+                        <p><strong>Monitoring Plan:</strong> <span id="vanco-monitoring"></span></p>
+                        <p><strong>Stewardship Reminder:</strong> Discontinue empiric vancomycin at 48h if MRSA nasal PCR or blood/respiratory cultures are negative.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW TAB: PEDIATRIC WEIGHT-BASED DOSING CALCULATOR -->
+        <section id="view-peds" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="pedsHeading">Pediatric Weight-Based Antimicrobial Calculator</h2>
+                    <p class="text-sm text-slate-500" data-i18n="pedsSub">Calculates single-dose regimens in mg and mL suspension with automatic adult maximum dose capping.</p>
+                </div>
+
+                <div id="peds-error" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium rounded-lg">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Please enter a valid pediatric weight between 2 kg and 100 kg.
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Child's Weight (kg)</label>
+                        <input type="number" step="0.1" id="peds-wt" oninput="calculatePedsDose()" placeholder="e.g., 16.5" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Antimicrobial & Indication</label>
+                        <select id="peds-drug" onchange="calculatePedsDose()" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white">
+                            <option value="amox_hd">Amoxicillin High-Dose (90 mg/kg/day div q12h - AOM / CAP)</option>
+                            <option value="augmentin">Amoxicillin-Clavulanate ES (90 mg/kg/day div q12h - Sinusitis / AOM)</option>
+                            <option value="cefdinir">Cefdinir (14 mg/kg/day div q12h - PCN Allergy AOM / Pharyngitis)</option>
+                            <option value="cephalexin">Cephalexin (50 mg/kg/day div q8h - Cellulitis / Strep)</option>
+                            <option value="clinda">Clindamycin (30 mg/kg/day div q8h - Purulent SSTI / MRSA)</option>
+                            <option value="ceftriaxone">Ceftriaxone IV/IM (50 mg/kg q24h - Severe UTI / Pneumonia)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="peds-result" class="hidden p-5 bg-sky-50 border border-sky-200 rounded-xl space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-sky-200 pb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-sky-800 block">Calculated Regimen</span>
+                            <span id="peds-regimen" class="text-xl font-bold text-slate-900">-- mg PO/IV</span>
+                        </div>
+                        <span id="peds-cap-badge" class="hidden text-xs font-bold bg-amber-200 text-amber-900 px-2.5 py-1 rounded-full">
+                            Capped at Adult Max Dose
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white p-3 rounded-lg border border-sky-100">
+                            <span class="font-bold text-slate-700 block mb-0.5">Liquid Suspension Volume:</span>
+                            <span id="peds-liquid" class="text-sky-800 font-semibold">-- mL per dose</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-sky-100">
+                            <span class="font-bold text-slate-700 block mb-0.5">Max Daily Ceiling:</span>
+                            <span id="peds-max" class="text-slate-600">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW TAB: SURGICAL PROPHYLAXIS GUIDE -->
+        <section id="view-surgery" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="surgHeading">Perioperative Surgical Prophylaxis & Redosing</h2>
+                    <p class="text-sm text-slate-500" data-i18n="surgSub">ASHP/IDSA/SIS guidelines for incision timing, obesity weight adjustments, and postoperative stop times.</p>
+                </div>
+
+                <!-- Critical Timing Banner -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 text-xs">
+                    <div class="p-3.5 bg-sky-50 border border-sky-200 rounded-xl">
+                        <span class="font-bold text-sky-900 block mb-1"><i class="fa-solid fa-clock mr-1"></i> Pre-Incision Timing</span>
+                        <span class="text-sky-800">Administer within <strong>60 min</strong> before incision (within <strong>120 min</strong> for Vancomycin or Fluoroquinolones).</span>
+                    </div>
+                    <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
+                        <span class="font-bold text-amber-900 block mb-1"><i class="fa-solid fa-weight-scale mr-1"></i> Obesity Weight Dosing</span>
+                        <span class="text-amber-800">Cefazolin: <strong>2 g</strong> for &lt;120 kg; increase to <strong>3 g</strong> for patients weighing <strong>&ge;120 kg</strong>.</span>
+                    </div>
+                    <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl">
+                        <span class="font-bold text-rose-900 block mb-1"><i class="fa-solid fa-ban mr-1"></i> Post-Op Discontinuation</span>
+                        <span class="text-rose-800">Discontinue within <strong>24 hours</strong> after wound closure (even with surgical drains in place).</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Procedure Category</th>
+                                <th class="px-4 py-3">Preferred Agent</th>
+                                <th class="px-4 py-3">Severe Beta-Lactam Allergy</th>
+                                <th class="px-4 py-3">Intra-Op Redose Interval</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Cardiac / Orthopedic / Neuro / Vascular</td>
+                                <td class="px-4 py-3">Cefazolin 2g IV (3g if &ge;120kg)<br><span class="text-slate-500">+ Vancomycin 15mg/kg if MRSA colonized</span></td>
+                                <td class="px-4 py-3">Vancomycin 15mg/kg IV OR Clindamycin 900mg IV</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">Cefazolin: q4h<br>Clindamycin: q6h</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Colorectal / Appendectomy (Uncomplicated)</td>
+                                <td class="px-4 py-3">Cefazolin 2g IV + Metronidazole 500mg IV<br><span class="text-slate-500">OR Cefoxitin 2g IV</span></td>
+                                <td class="px-4 py-3">Ciprofloxacin 400mg IV + Metronidazole 500mg IV</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">Cefazolin: q4h<br>Cefoxitin: q2h</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Hysterectomy / Cesarean Delivery</td>
+                                <td class="px-4 py-3">Cefazolin 2g IV (3g if &ge;120kg)<br><span class="text-slate-500">Give prior to skin incision in C-section</span></td>
+                                <td class="px-4 py-3">Clindamycin 900mg IV + Gentamicin 5mg/kg IV x1</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">Cefazolin: q4h</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-3 font-bold text-slate-900">Urologic (Endoscopic w/ Mucosal Trauma)</td>
+                                <td class="px-4 py-3">Cefazolin 2g IV OR TMP-SMX 1 DS tab PO</td>
+                                <td class="px-4 py-3">Gentamicin 5mg/kg IV x1 OR Ciprofloxacin 400mg IV</td>
+                                <td class="px-4 py-3 font-semibold text-sky-700">Single pre-op dose</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: 48H TIMEOUT CHECKLIST & NOTE GENERATOR -->
+        <section id="view-timeout" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="timeHeading">48–72 Hour Antimicrobial Timeout</h2>
+                        <p class="text-sm text-slate-500" data-i18n="timeSub">Complete the review and customize parameters to generate an EHR stewardship progress note.</p>
+                    </div>
+                    <button onclick="resetChecklist()" class="text-xs text-sky-600 hover:underline font-medium" data-i18n="resetBtn">Reset Form</button>
+                </div>
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400" data-i18n="footerText">
+        AMS Pro Clinical Companion (KSA Edition) &bull; Correlate with local hospital antibiograms and Saudi MOH guidelines.
+    </footer>
+
+    <script>
+        let currentLang = 'en';
+
+        const i18nDict = {
+            en: {
+                appTitle: "AMS Pro",
+                ksaBadge: "KSA / MOH Edition",
+                appSubtitle: "Point-of-Care Antimicrobial Stewardship • Saudi Clinical Context",
+                cbahiBadge: "CBAHI & MOH Aligned",
+                tabGuidelines: "Empiric & Endemic",
+                tabRestricted: "KSA Restricted List (CBAHI)",
+                tabPathogens: "Bug-to-Drug (CRE/MDRO)",
+                tabGenomics: "Genomics & Rapid PCR",
+                tabAntibiogram: "Local Antibiogram",
+                tabInteractions: "Duplicate & Safety Check",
+                tabAllergy: "PCN Allergy & PEN-FAST",
+                tabIvpo: "IV-to-PO Switch",
+                tabCalculator: "Renal Dosing (CrCl)",
+                tabVanco: "Vancomycin AUC/MIC",
+                tabPeds: "Pediatric Dosing",
+                tabSurgery: "Surgical Prophylaxis",
+                tabTimeout: "48h Timeout & Note",
+                empHeading: "Empiric Therapy Selector",
+                empSub: "Evidence-based first-line regimens, beta-lactam allergy alternatives, and durations.",
+                searchPlaceholder: "Search syndrome, bug, or drug...",
+                ksaHeading: "Saudi MOH / CBAHI Antimicrobial Restriction Tiers",
+                ksaSub: "Aligned with WHO AWaRe & Saudi National Antimicrobial Stewardship Standards.",
+                bugHeading: "Targeted Pathogen Therapy (Bug-to-Drug)",
+                bugSub: "Select an identified organism from blood, urine, or sputum cultures to narrow therapy.",
+                genHeading: "Rapid PCR Resistance Gene Decoder",
+                genSub: "Select a detected resistance gene marker to guide immediate targeted therapy before phenotypic MICs return.",
+                pgxHeading: "Host Pharmacogenomics (PGx)",
+                pgxSub: "Screen host genetic variants impacting antimicrobial safety and dosing in KSA.",
+                antiHeading: "Institutional Antibiogram (% Susceptible)",
+                antiSub: "Color-coded cumulative susceptibility data to guide empiric selection before cultures return.",
+                dupHeading: "Duplicate Spectrum & Nephrotoxicity Auditor",
+                dupSub: "Select active inpatient antimicrobials to screen for redundant anaerobic/Gram-negative coverage or additive toxicity.",
+                allergyHeading: "PEN-FAST Penicillin Allergy Risk Score",
+                allergySub: "Validated clinical decision rule to identify low-risk penicillin allergies suitable for direct oral challenge or beta-lactam use.",
+                ivpoHeading: "IV-to-PO Antimicrobial Conversion Guide",
+                ivpoSub: "Switching early reduces catheter-related bloodstream infections, nursing workload, and length of stay.",
+                calcHeading: "Cockcroft-Gault Creatinine Clearance",
+                calcSub: "Estimate CrCl to guide renal dose adjustments for antimicrobials.",
+                vancoHeading: "Vancomycin Empiric & AUC24/MIC Estimator",
+                vancoSub: "ASHP/IDSA 2020 Guideline-aligned targeting AUC24/MIC of 400–600 mg·h/L (assuming MIC = 1 mg/L).",
+                pedsHeading: "Pediatric Weight-Based Antimicrobial Calculator",
+                pedsSub: "Calculates single-dose regimens in mg and mL suspension with automatic adult maximum dose capping.",
+                surgHeading: "Perioperative Surgical Prophylaxis & Redosing",
+                surgSub: "ASHP/IDSA/SIS guidelines for incision timing, obesity weight adjustments, and postoperative stop times.",
+                timeHeading: "48–72 Hour Antimicrobial Timeout",
+                timeSub: "Complete the review and customize parameters to generate an EHR stewardship progress note.",
+                resetBtn: "Reset Form",
+                footerText: "AMS Pro Clinical Companion (KSA Edition) • Correlate with local hospital antibiograms and Saudi MOH guidelines.",
+                firstLineLabel: "1st-Line:",
+                allergyLabel: "Severe PCN Allergy:",
+                durationLabel: "Duration:",
+                pearlLabel: "AMS Pearl:"
+            },
+            ar: {
+                appTitle: "AMS Pro | رفيق الإشراف على المضادات",
+                ksaBadge: "نسخة وزارة الصحة السعودية",
+                appSubtitle: "نظام دعم القرار السريري وترشيد استخدام المضادات الحيوية • السياق السعودي",
+                cbahiBadge: "متوافق مع سباهي ووزارة الصحة",
+                tabGuidelines: "العلاج التجريبي والأمراض المتوطنة",
+                tabRestricted: "المضادات المقيدة (سباهي)",
+                tabPathogens: "العلاج الموجه للبكتيريا (CRE)",
+                tabGenomics: "الجينات والفحص الجزيئي PCR",
+                tabAntibiogram: "خريطة الحساسية المحلية",
+                tabInteractions: "فحص الازدواجية والسمية",
+                tabAllergy: "حساسية البنسلين PEN-FAST",
+                tabIvpo: "التحويل من الوريدي للفموي",
+                tabCalculator: "جرعات القصور الكلوي",
+                tabVanco: "حاسبة الفانكوميسين AUC",
+                tabPeds: "جرعات الأطفال بالوزن",
+                tabSurgery: "الوقاية الجراحية",
+                tabTimeout: "مراجعة 48 ساعة والملاحظة",
+                empHeading: "دليل اختيار العلاج التجريبي الأولي",
+                empSub: "الأنظمة العلاجية المبنية على البراهين، وبدائل حساسية البنسلين، ومدة العلاج الموصى بها.",
+                searchPlaceholder: "ابحث عن المرض، البكتيريا، أو المضاد الحيوي...",
+                ksaHeading: "تصنيف المضادات الحيوية المقيدة (وزارة الصحة / سباهي)",
+                ksaSub: "متوافق مع تصنيف منظمة الصحة العالمية AWaRe ومعايير الاعتماد السعودية CBAHI.",
+                bugHeading: "العلاج الموجه حسب نوع البكتيريا (Bug-to-Drug)",
+                bugSub: "اختر البكتيريا المعزولة من المزارع لتضييق نطاق المضاد الحيوي بدقة.",
+                genHeading: "مفسر جينات المقاومة السريعة (Rapid PCR)",
+                genSub: "اختر الجين المكتشف لتوجيه العلاج الفوري قبل ظهور نتائج الحساسية التقليدية.",
+                pgxHeading: "علم الصيدلة الجيني للمريض (PGx)",
+                pgxSub: "فحص الطفرات الجينية المؤثرة على أمان وجرعات المضادات في المملكة (مثل تفول الدم G6PD).",
+                antiHeading: "خريطة الحساسية البكتيرية للمستشفى (% الاستجابة)",
+                antiSub: "بيانات الحساسية التراكمية لاختيار المضاد التجريبي الأنسب قبل صدور نتائج المزرعة.",
+                dupHeading: "مدقق ازدواجية الطيف والسمية الكلوية",
+                dupSub: "اختر المضادات الحيوية النشطة لفحص التداخل في تغطية البكتيريا اللاهوائية أو خطر السمية الكلوية.",
+                allergyHeading: "مقياس تقييم خطورة حساسية البنسلين (PEN-FAST)",
+                allergySub: "أداة سريرية معتمدة لتحديد الحالات منخفضة الخطورة التي يمكن إعطاؤها السيفالوسبورينات أو البنسلين بأمان.",
+                ivpoHeading: "دليل التحويل من الوريدي إلى الفموي (IV-to-PO)",
+                ivpoSub: "التحويل المبكر يقلل التهابات القسطرة الوريدية ومدة التنويم في المستشفى.",
+                calcHeading: "حاسبة تصفية الكرياتينين (Cockcroft-Gault)",
+                calcSub: "تقدير وظائف الكلى لتعديل جرعات المضادات الحيوية بأمان.",
+                vancoHeading: "حاسبة جرعات الفانكوميسين المستهدفة (AUC24/MIC)",
+                vancoSub: "متوافقة مع إرشادات ASHP/IDSA لتحقيق هدف 400–600 mg·h/L.",
+                pedsHeading: "حاسبة جرعات المضادات الحيوية للأطفال",
+                pedsSub: "تحسب الجرعة المفردة بالمليغرام وبالمليلتر للشراب المعلق مع تطبيق الحد الأقصى للبالغين تلقائياً.",
+                surgHeading: "الوقاية بالمضادات الحيوية قبل العمليات الجراحية",
+                surgSub: "توقيت الجرعة قبل الشق الجراحي، وتعديل جرعة السمنة، وإيقاف المضاد خلال 24 ساعة.",
+                timeHeading: "مراجعة المضادات الحيوية بعد 48–72 ساعة",
+                timeSub: "أكمل قائمة المراجعة وأدخل البيانات لتوليد ملاحظة توثيق جاهزة للملف الطبي الإلكتروني.",
+                resetBtn: "إعادة ضبط النموذج",
+                footerText: "رفيق الإشراف على المضادات الحيوية AMS Pro (النسخة السعودية) • يُرجى المطابقة مع خريطة الحساسية المحلية وإرشادات وزارة الصحة.",
+                firstLineLabel: "الخط العلاجي الأول:",
+                allergyLabel: "بديل حساسية البنسلين الشديدة:",
+                durationLabel: "مدة العلاج:",
+                pearlLabel: "ملاحظة إكلينيكية:"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const htmlEl = document.documentElement;
+            const bodyEl = document.body;
+
+            if (currentLang === 'ar') {
+                htmlEl.setAttribute('dir', 'rtl');
+                htmlEl.setAttribute('lang', 'ar');
+                bodyEl.classList.add('rtl-mode');
+                document.getElementById('lang-btn-text').innerText = 'English';
+            } else {
+                htmlEl.setAttribute('dir', 'ltr');
+                htmlEl.setAttribute('lang', 'en');
+                bodyEl.classList.remove('rtl-mode');
+                document.getElementById('lang-btn-text').innerText = 'العربية';
+            }
+
+            const dict = i18nDict[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    if (key === 'vancoHeading' || key === 'vancoSub') {
+                        el.innerHTML = dict[key].replace('AUC24', 'AUC<sub>24</sub>');
+                    } else {
+                        el.innerText = dict[key];
+                    }
+                }
+            });
+
+            document.getElementById('searchInput').placeholder = dict.searchPlaceholder;
+            filterGuidelines();
+        }
+
+        // 1. EXPANDED EMPIRIC GUIDELINES DATA (INCLUDING SAUDI ENDEMIC & HAJJ/UMRAH)
+        const guidelinesData = [
+            {
+                condition: "Community-Acquired Pneumonia (CAP) - Outpatient",
+                conditionAr: "الالتهاب الرئوي المكتسب من المجتمع (عيادات خارجية)",
+                category: "Respiratory",
+                firstLine: "Amoxicillin 1g PO TID OR Doxycycline 100mg PO BID (Add Azithromycin/Doxy if comorbidities)",
+                allergyAlt: "Doxycycline 100mg PO BID OR Levofloxacin 750mg PO daily",
+                duration: "5 days (if afebrile 48h & clinically stable)",
+                pearl: "Reserve respiratory fluoroquinolones for severe beta-lactam allergy or significant comorbidities."
+            },
+            {
+                condition: "Community-Acquired Pneumonia (CAP) - Inpatient Non-ICU",
+                conditionAr: "الالتهاب الرئوي المكتسب من المجتمع (تنويم خارج العناية)",
+                category: "Respiratory",
+                firstLine: "Ceftriaxone 1-2g IV q24h + Azithromycin 500mg IV/PO q24h (or Doxycycline 100mg BID)",
+                allergyAlt: "Levofloxacin 750mg IV/PO q24h",
+                duration: "5 days total",
+                pearl: "Obtain MRSA nasal PCR; if negative, empiric Vancomycin/Linezolid can be safely discontinued (NPV >95%)."
+            },
+            {
+                condition: "Uncomplicated Cystitis (Lower UTI)",
+                conditionAr: "التهاب المثانة غير المعقد (المسالك البولية السفلية)",
+                category: "Genitourinary",
+                firstLine: "Nitrofurantoin 100mg PO BID (5d) OR TMP-SMX DS 1 tab PO BID (3d)",
+                allergyAlt: "Fosfomycin 3g PO x 1 dose OR Cephalexin 500mg PO BID (5d)",
+                duration: "3 to 5 days",
+                pearl: "Do NOT treat asymptomatic bacteriuria (except in pregnancy or prior to urologic mucosal procedures)."
+            },
+            {
+                condition: "Acute Pyelonephritis (Complicated UTI)",
+                conditionAr: "التهاب الحويضة والكلية الحاد (المسالك البولية العلوية)",
+                category: "Genitourinary",
+                firstLine: "Ceftriaxone 1g IV q24h (step down to Ciprofloxacin 500mg BID or TMP-SMX DS BID per susceptibilities)",
+                allergyAlt: "Ciprofloxacin 400mg IV q12h / 500mg PO BID OR Aztreonam 1-2g IV q8h",
+                duration: "5–7 days (Fluoroquinolones) or 7–10 days (Beta-lactams/TMP-SMX)",
+                pearl: "Avoid Nitrofurantoin and Fosfomycin due to inadequate renal parenchymal tissue concentrations."
+            },
+            {
+                condition: "Non-Purulent Cellulitis",
+                conditionAr: "التهاب النسيج الخلوي غير القيحي (Cellulitis)",
+                category: "Skin & Soft Tissue",
+                firstLine: "Cephalexin 500mg PO QID OR Cefazolin 1-2g IV q8h",
+                allergyAlt: "Clindamycin 300-450mg PO TID OR Doxycycline 100mg PO BID",
+                duration: "5 days",
+                pearl: "Driven by Beta-hemolytic Streptococci; routine MRSA coverage is unnecessary unless purulent."
+            },
+            {
+                condition: "Intra-Abdominal Infection (Community-Acquired)",
+                conditionAr: "التهابات داخل البطن المكتسبة من المجتمع",
+                category: "Gastrointestinal",
+                firstLine: "Ceftriaxone 1-2g IV q24h + Metronidazole 500mg IV/PO q8h",
+                allergyAlt: "Ciprofloxacin 400mg IV q12h + Metronidazole 500mg IV/PO q8h",
+                duration: "4 days after adequate source control",
+                pearl: "Source control is paramount. Piperacillin-tazobactam already covers anaerobes—do NOT add Metronidazole."
+            },
+            {
+                condition: "Undifferentiated Sepsis / Septic Shock (Nosocomial)",
+                conditionAr: "الإنتان والصدمة الإنتانية المكتسبة في المستشفى",
+                category: "Sepsis / Critical Care",
+                firstLine: "Cefepime 2g IV q8h (or Pip-Tazo 4.5g q6h) + Vancomycin IV (per AUC/trough)",
+                allergyAlt: "Aztreonam 2g IV q8h + Vancomycin IV + Metronidazole 500mg IV q8h",
+                duration: "7 days (reassess daily at 48h timeout)",
+                pearl: "Administer first dose within 1 hour of sepsis recognition. Consider prior ESBL/CRE colonization in KSA hospitals."
+            },
+            {
+                condition: "Human Brucellosis (Uncomplicated - Endemic KSA)",
+                conditionAr: "الحمى المالطية / البروسيلا غير المعقدة (متوطن في السعودية)",
+                category: "KSA Endemic / Hajj",
+                firstLine: "Doxycycline 100mg PO BID (6 weeks) + Gentamicin 5mg/kg IV q24h (first 7–10 days) OR Rifampin 600–900mg PO daily (6 weeks)",
+                allergyAlt: "TMP-SMX DS 1 tab PO BID + Rifampin 600–900mg PO daily x 6 weeks (or in pregnancy/children <8y)",
+                duration: "6 weeks (longer if spondylitis/neurobrucellosis/endocarditis)",
+                pearl: "Screen for raw milk/camel dairy exposure; monotherapy causes high relapse rates. Rule out TB before using Rifampin."
+            },
+            {
+                condition: "Hajj / Umrah Mass-Gathering Respiratory & Meningococcal Prophylaxis",
+                conditionAr: "التهابات موسم الحج والعمرة والوقاية من الحمى الشوكية",
+                category: "KSA Endemic / Hajj",
+                firstLine: "Viral URTI: Supportive care (NO antibiotics). Meningococcal close-contact prophylaxis: Ciprofloxacin 500mg PO x1 dose",
+                allergyAlt: "Meningococcal prophylaxis (Pregnancy/Children): Ceftriaxone 250mg IM x1 (125mg IM if <15 yrs)",
+                duration: "Single dose for meningococcal chemoprophylaxis",
+                pearl: "Avoid empiric antibiotics for uncomplicated Hajj viral cough; test for Influenza, COVID-19, and MERS-CoV (camel contact)."
+            }
+        ];
+
+        // 2. SAMPLE INSTITUTIONAL ANTIBIOGRAM DATA (KSA TERTIARY HOSPITAL PROFILE)
+        const antibiogramData = [
+            { bug: "Escherichia coli (n=1,420)", ampsulb: 54, cefaz: 62, ctx: 68, cefepime: 74, piptazo: 86, mero: 98, cipro: 52, tmpsmx: 58, nitro: 91 },
+            { bug: "Klebsiella pneumoniae (n=980)", ampsulb: 48, cefaz: 51, ctx: 57, cefepime: 65, piptazo: 76, mero: 89, cipro: 59, tmpsmx: 61, nitro: 42 },
+            { bug: "Pseudomonas aeruginosa (n=540)", ampsulb: "R", cefaz: "R", ctx: "R", cefepime: 83, piptazo: 81, mero: 78, cipro: 75, tmpsmx: "R", nitro: "R" },
+            { bug: "Proteus mirabilis (n=310)", ampsulb: 84, cefaz: 82, ctx: 90, cefepime: 92, piptazo: 95, mero: 99, cipro: 77, tmpsmx: 71, nitro: "R" },
+            { bug: "Staphylococcus aureus - MSSA (n=615)", ampsulb: 88, cefaz: 94, ctx: 93, cefepime: 92, piptazo: 90, mero: 94, cipro: 82, tmpsmx: 95, nitro: 98 }
+        ];
+
+        // 3. BUG-TO-DRUG PATHOGEN DATA (INCLUDING CRE OXA-48/NDM & CRAB)
+        const pathogenData = [
+            {
+                id: "cre",
+                name: "CRE (Carbapenem-Resistant Enterobacterales: OXA-48 / NDM)",
+                gram: "MDRO Gram-Negative Rods (High Priority in KSA)",
+                ivChoice: "OXA-48: Ceftazidime-Avibactam 2.5g IV q8h | NDM (Metallo-beta-lactamase): Ceftazidime-Avibactam 2.5g IV q8h + Aztreonam 2g IV q8h (infused simultaneously)",
+                poChoice: "Fosfomycin 3g PO q48–72h or Nitrofurantoin (uncomplicated lower cystitis ONLY if susceptible)",
+                avoid: "Meropenem/Imipenem monotherapy (if MIC >8), Ceftolozane-Tazobactam (no activity against carbapenemases).",
+                pearl: "Request rapid molecular carbapenemase testing (Carba-R / Xpert) to distinguish OXA-48 from NDM immediately."
+            },
+            {
+                id: "crab",
+                name: "CRAB (Carbapenem-Resistant Acinetobacter baumannii)",
+                gram: "Non-Fermenting MDRO Coccobacilli",
+                ivChoice: "High-dose Ampicillin-Sulbactam (9g IV q8h or 3g q4h) + second active agent (Polymyxin/Colistin, Tigecycline, or Cefiderocol)",
+                poChoice: "Minocycline 100–200mg PO BID (ONLY if proven susceptible for non-bacteremic step-down)",
+                avoid: "Meropenem monotherapy, Ertapenem, Ceftriaxone, Cefepime, and Piperacillin-Tazobactam.",
+                pearl: "Distinguish true VAP/bacteremia from airway/wound colonization before initiating nephrotoxic polymyxins."
+            },
+            {
+                id: "mssa",
+                name: "MSSA (Methicillin-Susceptible S. aureus)",
+                gram: "Gram-Positive Cocci (Clusters)",
+                ivChoice: "Cefazolin 2g IV q8h OR Nafcillin/Oxacillin 2g IV q4h",
+                poChoice: "Cephalexin 500mg PO QID OR Dicloxacillin 500mg PO QID",
+                avoid: "Vancomycin (inferior bactericidal activity & higher mortality in MSSA bacteremia compared to beta-lactams).",
+                pearl: "Always de-escalate from Vancomycin to Cefazolin once MSSA is confirmed—even in non-severe penicillin allergy."
+            },
+            {
+                id: "efaecalis",
+                name: "Enterococcus faecalis",
+                gram: "Gram-Positive Cocci (Pairs/Chains)",
+                ivChoice: "Ampicillin 2g IV q4–6h (Add Ceftriaxone 2g IV q12h for infective endocarditis synergy)",
+                poChoice: "Amoxicillin 500mg PO TID (or Nitrofurantoin 100mg PO BID for uncomplicated cystitis)",
+                avoid: "All Cephalosporins (monotherapy), TMP-SMX, and Clindamycin (intrinsically resistant).",
+                pearl: "Ampicillin is preferred over Vancomycin when susceptible due to superior bactericidal activity."
+            },
+            {
+                id: "cdiff",
+                name: "Clostridioides difficile (CDI)",
+                gram: "Anaerobic Spore-Forming Gram-Positive Rod",
+                ivChoice: "IV Metronidazole 500mg IV q8h (ONLY as adjunct to enteral Vancomycin in fulminant ileus/megacolon)",
+                poChoice: "Fidaxomicin 200mg PO BID x 10d (preferred) OR Vancomycin 125mg PO QID x 10d",
+                avoid: "Anti-motility agents (loperamide) in severe disease; unnecessary systemic broad-spectrum antibiotics.",
+                pearl: "Do NOT perform 'test of cure' stool PCR after symptom resolution—patients remain colonized for weeks."
+            }
+        ];
+
+        // 4. DUPLICATE SPECTRUM & TOXICITY AUDIT DATA
+        const auditDrugs = [
+            { id: "vanc", name: "Vancomycin (IV)", tags: ["mrsa", "nephro"] },
+            { id: "linez", name: "Linezolid", tags: ["mrsa"] },
+            { id: "dapto", name: "Daptomycin", tags: ["mrsa"] },
+            { id: "piptazo", name: "Piperacillin-Tazobactam", tags: ["anaerobe", "pseudomonas", "gneg", "nephro"] },
+            { id: "mero", name: "Meropenem / Ertapenem", tags: ["anaerobe", "gneg"] },
+            { id: "metro", name: "Metronidazole", tags: ["anaerobe"] },
+            { id: "clinda", name: "Clindamycin", tags: ["anaerobe"] },
+            { id: "amp_sulb", name: "Ampicillin-Sulbactam", tags: ["anaerobe"] },
+            { id: "cefepime", name: "Cefepime", tags: ["pseudomonas", "gneg"] },
+            { id: "ctx", name: "Ceftriaxone", tags: ["gneg"] },
+            { id: "cipro", name: "Ciprofloxacin / Levofloxacin", tags: ["gneg"] },
+            { id: "gent", name: "Gentamicin / Tobramycin", tags: ["nephro"] }
+        ];
+
+        // 5. GENOMIC RESISTANCE MARKERS & HOST PGX DATA
+        const geneMarkers = [
+            {
+                id: "oxa48",
+                gene: "blaOXA-48-like",
+                classType: "Ambler Class D Carbapenemase (Most Common CRE in KSA)",
+                mechanism: "Hydrolyzes penicillins and carbapenems weakly; spares 3rd/4th-gen cephalosporins unless co-harboring ESBL (blaCTX-M).",
+                recommended: "Ceftazidime-Avibactam 2.5g IV q8h (Avibactam potently inhibits OXA-48 and co-expressed ESBLs).",
+                ineffective: "Meropenem, Imipenem, Ertapenem, Ceftolozane-Tazobactam, Meropenem-Vaborbactam.",
+                pearl: "Over 60–70% of CRE isolates in Saudi Arabia carry OXA-48; Ceftazidime-Avibactam is the cornerstone targeted agent."
+            },
+            {
+                id: "ndm",
+                gene: "blaNDM / blaVIM / blaIMP",
+                classType: "Ambler Class B Metallo-Beta-Lactamase (MBL)",
+                mechanism: "Zinc-dependent enzyme that hydrolyzes ALL beta-lactams (including Ceftazidime-Avibactam) EXCEPT Aztreonam.",
+                recommended: "Ceftazidime-Avibactam 2.5g IV q8h + Aztreonam 2g IV q8h (administered simultaneously) OR Cefiderocol 2g IV q8h.",
+                ineffective: "Ceftazidime-Avibactam alone, Meropenem-Vaborbactam, Imipenem-Relebactam, Carbapenems.",
+                pearl: "Aztreonam resists MBL hydrolysis, while Avibactam protects Aztreonam from co-produced ESBL/AmpC enzymes."
+            },
+            {
+                id: "kpc",
+                gene: "blaKPC",
+                classType: "Ambler Class A Serine Carbapenemase",
+                mechanism: "Hydrolyzes all penicillins, cephalosporins, monobactams, and carbapenems.",
+                recommended: "Ceftazidime-Avibactam 2.5g IV q8h OR Meropenem-Vaborbactam 4g IV q8h.",
+                ineffective: "Standard Carbapenems, Piperacillin-Tazobactam, Cefepime, Aztreonam.",
+                pearl: "Inhibited by newer diazabicyclooctane (avibactam) and boronic acid (vaborbactam) beta-lactamase inhibitors."
+            },
+            {
+                id: "ctxm",
+                gene: "blaCTX-M (ESBL)",
+                classType: "Ambler Class A Extended-Spectrum Beta-Lactamase",
+                mechanism: "Hydrolyzes penicillins, 1st/2nd/3rd-gen cephalosporins (Ceftriaxone/Ceftazidime), and Aztreonam.",
+                recommended: "Ertapenem 1g IV q24h (non-septic/outpatient OPAT) OR Meropenem 1g IV q8h (septic shock / severe bacteremia).",
+                ineffective: "Ceftriaxone, Cefotaxime, Ceftazidime, Cefepime (avoid in serious bacteremia).",
+                pearl: "De-escalate from Meropenem to Ertapenem once daily if Pseudomonas coverage is not required."
+            },
+            {
+                id: "meca",
+                gene: "mecA / mecC (in S. aureus)",
+                classType: "Altered Penicillin-Binding Protein (PBP2a) -> MRSA",
+                mechanism: "Confers resistance to all anti-staphylococcal penicillins and cephalosporins (except Ceftaroline).",
+                recommended: "Vancomycin IV (AUC-guided) OR Daptomycin 8–10 mg/kg IV q24h (bacteremia) OR Linezolid 600 mg IV/PO q12h (pneumonia).",
+                ineffective: "Cefazolin, Nafcillin, Oxacillin, Piperacillin-Tazobactam, Meropenem.",
+                pearl: "If mecA/C is NEGATIVE in S. aureus blood PCR, immediately de-escalate Vancomycin to Cefazolin 2g IV q8h."
+            },
+            {
+                id: "vana",
+                gene: "vanA / vanB (in Enterococcus)",
+                classType: "Altered D-Ala-D-Lac Cell Wall Precursor -> VRE",
+                mechanism: "Eliminates high-affinity binding site for glycopeptides (Vancomycin; vanA also resists Teicoplanin).",
+                recommended: "Daptomycin 10–12 mg/kg IV q24h (bacteremia) OR Linezolid 600 mg IV/PO q12h.",
+                ineffective: "Vancomycin, Teicoplanin (for vanA), all Cephalosporins.",
+                pearl: "Check Ampicillin susceptibility—some VRE (especially E. faecalis) remain Ampicillin-susceptible."
+            }
+        ];
+
+        const pgxProfiles = {
+            g6pd: {
+                title: "G6PD Deficiency (X-Linked)",
+                riskLevel: "rose",
+                alert: "High Risk of Acute Hemolytic Anemia",
+                drugs: "AVOID: TMP-SMX (Co-trimoxazole), Dapsone, Primaquine, Rasburicase, Nitrofurantoin (use caution).",
+                action: "In Saudi Arabia (especially Eastern, Southern, and Western regions), screen G6PD status before prescribing TMP-SMX or Dapsone prophylaxis."
+            },
+            cyp2c19_rapid: {
+                title: "CYP2C19 Rapid / Ultrarapid Metabolizer (*1/*17, *17/*17)",
+                riskLevel: "amber",
+                alert: "Subtherapeutic Voriconazole Concentrations",
+                drugs: "IMPACTED: Voriconazole (Invasive Aspergillosis).",
+                action: "Standard dosing leads to treatment failure. Select an alternative antifungal (Isavuconazole, Posaconazole, or Liposomal Amphotericin B) per CPIC guidelines."
+            },
+            cyp2c19_poor: {
+                title: "CYP2C19 Poor Metabolizer (*2/*2, *2/*3, *3/*3)",
+                riskLevel: "amber",
+                alert: "Supratherapeutic Voriconazole -> Hepatotoxicity / Neurotoxicity",
+                drugs: "IMPACTED: Voriconazole.",
+                action: "Use an alternative mold-active azole (Isavuconazole/Posaconazole) or reduce maintenance dose by 50% with early therapeutic drug monitoring (TDM)."
+            },
+            mtrnr1: {
+                title: "MT-RNR1 m.1555A>G Mitochondrial Variant",
+                riskLevel: "rose",
+                alert: "Profound Irreversible Aminoglycoside Ototoxicity",
+                drugs: "AVOID: Gentamicin, Amikacin, Tobramycin, Streptomycin.",
+                action: "Even a single standard dose can cause permanent bilateral sensorineural deafness. Substitute beta-lactam or fluoroquinolone alternatives."
+            },
+            hlab5701: {
+                title: "HLA-B*57:01 Positive",
+                riskLevel: "rose",
+                alert: "Severe Hypersensitivity Reaction (HSR) / SCAR",
+                drugs: "CONTRAINDICATED: Abacavir; caution with Flucloxacillin-induced cholestatic DILI.",
+                action: "Document permanent allergy flag in EHR and select alternative antiretroviral or beta-lactam agent."
+            }
+        };
+
+        let activeCategory = 'All';
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.innerText.includes(cat) || (cat === 'All' && btn.innerText === 'All Syndromes')) {
+                    btn.className = "cat-pill bg-sky-600 text-white px-3 py-1 rounded-full text-xs font-medium transition-colors";
+                } else {
+                    btn.className = "cat-pill bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1 rounded-full text-xs font-medium transition-colors";
+                }
+            });
+            filterGuidelines();
+        }
+
+        function renderGuidelines(data) {
+            const container = document.getElementById('guidelines-container');
+            const dict = i18nDict[currentLang];
+            if (data.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matching guidelines found.'}</div>`;
+                return;
+            }
+            container.innerHTML = data.map(item => `
+                <div class="border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-all bg-slate-50/40 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-3">
+                            <h3 class="font-bold text-slate-900 text-base leading-snug">${currentLang === 'ar' && item.conditionAr ? item.conditionAr : item.condition}</h3>
+                            <span class="text-[11px] bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap">${item.category}</span>
+                        </div>
+                        <div class="space-y-2 text-xs text-slate-700">
+                            <p dir="ltr" class="text-left rtl:text-right"><span class="font-bold text-slate-900">${dict.firstLineLabel}</span> ${item.firstLine}</p>
+                            <p dir="ltr" class="text-left rtl:text-right"><span class="font-bold text-rose-800">${dict.allergyLabel}</span> ${item.allergyAlt}</p>
+                            <p dir="ltr" class="text-left rtl:text-right"><span class="font-bold text-slate-900">${dict.durationLabel}</span> ${item.duration}</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-2.5 bg-amber-50 border-l-4 rtl:border-l-0 rtl:border-r-4 border-amber-400 rounded-r rtl:rounded-r-none rtl:rounded-l text-xs text-amber-900">
+                        <strong>${dict.pearlLabel}</strong> ${item.pearl}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGuidelines() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = guidelinesData.filter(g => {
+                const matchesCat = activeCategory === 'All' || g.category === activeCategory;
+                const matchesQuery = g.condition.toLowerCase().includes(query) || 
+                                     (g.conditionAr && g.conditionAr.toLowerCase().includes(query)) ||
+                                     g.category.toLowerCase().includes(query) ||
+                                     g.firstLine.toLowerCase().includes(query) ||
+                                     g.allergyAlt.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+            renderGuidelines(filtered);
+        }
+
+        function formatCell(val) {
+            if (val === "R") return `<td class="px-3 py-3 font-bold text-slate-400 bg-slate-50">R</td>`;
+            if (val >= 80) return `<td class="px-3 py-3 font-bold text-emerald-900 bg-emerald-100/80">${val}%</td>`;
+            if (val >= 60) return `<td class="px-3 py-3 font-bold text-amber-900 bg-amber-100/80">${val}%</td>`;
+            return `<td class="px-3 py-3 font-bold text-rose-900 bg-rose-100/80">${val}%</td>`;
+        }
+
+        function renderAntibiogram() {
+            const tbody = document.getElementById('antibiogram-body');
+            tbody.innerHTML = antibiogramData.map(row => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-left font-bold text-slate-900 italic">${row.bug}</td>
+                    ${formatCell(row.ampsulb)}
+                    ${formatCell(row.cefaz)}
+                    ${formatCell(row.ctx)}
+                    ${formatCell(row.cefepime)}
+                    ${formatCell(row.piptazo)}
+                    ${formatCell(row.mero)}
+                    ${formatCell(row.cipro)}
+                    ${formatCell(row.tmpsmx)}
+                    ${formatCell(row.nitro)}
+                </tr>
+            `).join('');
+        }
+
+        function renderPathogens(selectedId = 'mssa') {
+            const listEl = document.getElementById('pathogen-list');
+            listEl.innerHTML = pathogenData.map(p => {
+                const isSelected = p.id === selectedId;
+                return `
+                    <button onclick="renderPathogens('${p.id}')" class="w-full text-left p-3.5 rounded-xl border transition-all ${isSelected ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300'}">
+                        <div class="font-bold text-xs">${p.name}</div>
+                        <div class="text-[11px] mt-0.5 ${isSelected ? 'text-sky-100' : 'text-slate-400'}">${p.gram}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const active = pathogenData.find(p => p.id === selectedId);
+            document.getElementById('pathogen-detail').innerHTML = `
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-4 pb-3 border-b border-slate-200">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">${active.name}</h3>
+                        <span class="text-xs text-slate-500">${active.gram}</span>
+                    </div>
+                    <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Targeted Therapy</span>
+                </div>
+                <div class="space-y-4 text-xs">
+                    <div class="p-3.5 bg-white rounded-lg border border-slate-200">
+                        <span class="block font-bold text-sky-800 uppercase text-[11px] mb-1"><i class="fa-solid fa-syringe mr-1"></i> Definitive IV Regimen</span>
+                        <p class="text-slate-800 font-medium">${active.ivChoice}</p>
+                    </div>
+                    <div class="p-3.5 bg-white rounded-lg border border-slate-200">
+                        <span class="block font-bold text-emerald-800 uppercase text-[11px] mb-1"><i class="fa-solid fa-capsules mr-1"></i> Oral Step-Down Options</span>
+                        <p class="text-slate-800 font-medium">${active.poChoice}</p>
+                    </div>
+                    <div class="p-3.5 bg-rose-50 rounded-lg border border-rose-200">
+                        <span class="block font-bold text-rose-800 uppercase text-[11px] mb-1"><i class="fa-solid fa-ban mr-1"></i> Agents to Avoid / Intrinsic Resistance</span>
+                        <p class="text-rose-900">${active.avoid}</p>
+                    </div>
+                    <div class="p-3.5 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg text-amber-900">
+                        <strong>Stewardship Pearl:</strong> ${active.pearl}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAuditGrid() {
+            const grid = document.getElementById('abx-checkbox-grid');
+            grid.innerHTML = auditDrugs.map(d => `
+                <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-800">
+                    <input type="checkbox" value="${d.id}" onchange="runSpectrumAudit()" class="mr-2.5 h-4 w-4 text-sky-600 rounded">
+                    <span>${d.name}</span>
+                </label>
+            `).join('');
+        }
+
+        function runSpectrumAudit() {
+            const checkedIds = Array.from(document.querySelectorAll('#abx-checkbox-grid input:checked')).map(cb => cb.value);
+            const selected = auditDrugs.filter(d => checkedIds.includes(d.id));
+            const out = document.getElementById('audit-results');
+
+            if (selected.length < 2) {
+                out.innerHTML = `<div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500 text-center">Select two or more antimicrobials above to run an automated stewardship spectrum audit.</div>`;
+                return;
+            }
+
+            const alerts = [];
+            const countTag = (tag) => selected.filter(d => d.tags.includes(tag));
+
+            const anaerobes = countTag('anaerobe');
+            if (anaerobes.length >= 2) {
+                alerts.push({
+                    type: "Duplicate Anaerobic Coverage",
+                    level: "amber",
+                    msg: `<strong>${anaerobes.map(a => a.name).join(' + ')}</strong> provide overlapping anaerobic activity. Double anaerobic coverage increases <em>C. difficile</em> risk without clinical benefit (except severe CDI).`
+                });
+            }
+
+            const mrsa = countTag('mrsa');
+            if (mrsa.length >= 2) {
+                alerts.push({
+                    type: "Duplicate Anti-MRSA Therapy",
+                    level: "rose",
+                    msg: `<strong>${mrsa.map(a => a.name).join(' + ')}</strong> both target MRSA. Discontinue one agent immediately unless treating salvage refractory bacteremia.`
+                });
+            }
+
+            const gneg = countTag('gneg');
+            if (gneg.length >= 2) {
+                alerts.push({
+                    type: "Overlapping Gram-Negative Coverage",
+                    level: "amber",
+                    msg: `<strong>${gneg.map(a => a.name).join(' + ')}</strong> provide overlapping Gram-negative coverage. De-escalate to a single active agent once susceptibilities return.`
+                });
+            }
+
+            const nephro = countTag('nephro');
+            if (nephro.length >= 2) {
+                alerts.push({
+                    type: "Additive Nephrotoxicity Alert (AKI Risk)",
+                    level: "rose",
+                    msg: `Concurrent <strong>${nephro.map(a => a.name).join(' + ')}</strong> significantly increases acute kidney injury (AKI) risk. Consider substituting Cefepime or Meropenem if clinically appropriate.`
+                });
+            }
+
+            if (alerts.length === 0) {
+                out.innerHTML = `
+                    <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-base mr-2.5"></i>
+                        <span><strong>No Duplicate Spectrum or Major Additive Nephrotoxicity Detected</strong> for ${selected.map(s => s.name).join(' + ')}. Verify renal dosing and 48h de-escalation plan.</span>
+                    </div>
+                `;
+            } else {
+                out.innerHTML = alerts.map(a => `
+                    <div class="p-4 bg-${a.level}-50 border-l-4 border-${a.level}-500 rounded-r-xl text-xs text-${a.level}-900">
+                        <div class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${a.type}</div>
+                        <p>${a.msg}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function calcPenFast() {
+            let score = 0;
+            if (document.getElementById('pf-five').checked) score += 2;
+            if (document.getElementById('pf-anaphylaxis').checked) score += 2;
+            if (document.getElementById('pf-treatment').checked) score += 1;
+
+            document.getElementById('pf-score').innerText = score;
+            const resBox = document.getElementById('penfast-result');
+            const badge = document.getElementById('pf-badge');
+            const rec = document.getElementById('pf-recommendation');
+
+            if (score === 0) {
+                resBox.className = "p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900";
+                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-200 text-emerald-900";
+                badge.innerText = "Very Low Risk (<1%)";
+                rec.innerText = "Very low risk of positive penicillin allergy test. Consider direct amoxicillin challenge or standard beta-lactam therapy per institutional protocol.";
+            } else if (score <= 2) {
+                resBox.className = "p-4 rounded-lg bg-sky-50 border border-sky-200 text-sky-900";
+                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-sky-200 text-sky-900";
+                badge.innerText = "Low Risk (~5%)";
+                rec.innerText = "Low risk. Non-cross-reactive cephalosporins (e.g., Cefazolin, Ceftriaxone, Cefepime) are safe. Candidate for observed oral challenge.";
+            } else if (score === 3) {
+                resBox.className = "p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-900";
+                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-amber-200 text-amber-900";
+                badge.innerText = "Moderate Risk (~20%)";
+                rec.innerText = "Moderate risk. Avoid penicillins; use structurally dissimilar cephalosporins (Cefazolin/Ceftriaxone) or refer for formal allergy skin testing.";
+            } else {
+                resBox.className = "p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-900";
+                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-rose-200 text-rose-900";
+                badge.innerText = "High Risk (>50%)";
+                rec.innerText = "High risk of true allergy. Avoid penicillins. If SCAR (SJS/TEN/DRESS), strictly avoid ALL beta-lactams and use non-beta-lactam alternatives.";
+            }
+        }
+
+        function switchTab(tabName) {
+            ['guidelines', 'restricted', 'pathogens', 'genomics', 'antibiogram', 'interactions', 'allergy', 'ivpo', 'calculator', 'vanco', 'peds', 'surgery', 'timeout'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('tab-active');
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.add('tab-active');
+        }
+
+        function renderGenes(selectedId = 'oxa48') {
+            const pills = document.getElementById('gene-selector-pills');
+            pills.innerHTML = geneMarkers.map(g => {
+                const active = g.id === selectedId;
+                return `
+                    <button onclick="renderGenes('${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors border ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300'}">
+                        ${g.gene}
+                    </button>
+                `;
+            }).join('');
+
+            const item = geneMarkers.find(g => g.id === selectedId);
+            document.getElementById('gene-detail-card').innerHTML = `
+                <div class="flex flex-wrap justify-between items-start gap-2 border-b border-slate-200 pb-3">
+                    <div>
+                        <span class="font-mono text-base font-bold text-indigo-900">${item.gene}</span>
+                        <span class="block text-xs text-slate-500 mt-0.5">${item.classType}</span>
+                    </div>
+                    <span class="text-[11px] font-semibold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">Genotype-Guided Action</span>
+                </div>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <span class="font-bold text-slate-800">Resistance Mechanism:</span>
+                        <p class="text-slate-600 mt-0.5">${item.mechanism}</p>
+                    </div>
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                        <span class="font-bold text-emerald-900 block mb-0.5"><i class="fa-solid fa-check-circle mr-1"></i> Targeted Therapy Recommendation:</span>
+                        <p class="text-emerald-950 font-medium">${item.recommended}</p>
+                    </div>
+                    <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+                        <span class="font-bold text-rose-900 block mb-0.5"><i class="fa-solid fa-xmark-circle mr-1"></i> Predicted Ineffective Agents (Do Not Use):</span>
+                        <p class="text-rose-950">${item.ineffective}</p>
+                    </div>
+                    <div class="p-3 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg text-amber-900">
+                        <strong>Molecular AMS Pearl:</strong> ${item.pearl}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPGx() {
+            const key = document.getElementById('pgx-select').value;
+            const p = pgxProfiles[key];
+            const out = document.getElementById('pgx-output');
+            out.className = `p-4 rounded-xl border space-y-2 bg-${p.riskLevel}-50 border-${p.riskLevel}-200 text-${p.riskLevel}-950`;
+            out.innerHTML = `
+                <div class="font-bold text-xs text-${p.riskLevel}-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${p.alert}</div>
+                <p class="font-semibold text-xs">${p.drugs}</p>
+                <p class="text-xs leading-relaxed opacity-90">${p.action}</p>
+            `;
+        }
+
+        function generateAuthNote() {
+            const drug = document.getElementById('auth-drug').value;
+            const reason = document.getElementById('auth-reason').value;
+            const micro = document.getElementById('auth-micro').value.trim() || "[Pending / Specify Culture & Carbapenemase Result]";
+
+            document.getElementById('auth-output').value =
+`KSA MOH / CBAHI RESTRICTED ANTIMICROBIAL REQUEST:
+- Restricted Agent: ${drug}
+- Clinical Criteria: ${reason}
+- Microbiology / Lab: ${micro}
+- Stewardship Plan: Reassess at 48-72h with final susceptibilities.`;
+        }
+
+        function copyAuthNote() {
+            const textarea = document.getElementById('auth-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            const btn = document.getElementById('copy-auth-btn');
+            btn.innerHTML = `<i class="fa-solid fa-check mr-1"></i> Copied Request!`;
+            setTimeout(() => {
+                btn.innerHTML = `<i class="fa-regular fa-copy mr-1"></i> Copy ID Approval Request`;
+            }, 2000);
+        }
+
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split(/\r?\n/).filter(line => line.trim() !== '');
+                if (lines.length < 2) return;
+                const parsed = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(c => c.trim());
+                    if (cols.length >= 10) {
+                        const parseVal = (v) => v.toUpperCase() === 'R' ? 'R' : (parseInt(v, 10) || 0);
+                        parsed.push({
+                            bug: cols[0],
+                            ampsulb: parseVal(cols[1]),
+                            cefaz: parseVal(cols[2]),
+                            ctx: parseVal(cols[3]),
+                            cefepime: parseVal(cols[4]),
+                            piptazo: parseVal(cols[5]),
+                            mero: parseVal(cols[6]),
+                            cipro: parseVal(cols[7]),
+                            tmpsmx: parseVal(cols[8]),
+                            nitro: parseVal(cols[9])
+                        });
+                    }
+                }
+                if (parsed.length > 0) {
+                    antibiogramData.length = 0;
+                    antibiogramData.push(...parsed);
+                    renderAntibiogram();
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function calculatePedsDose() {
+            const wt = parseFloat(document.getElementById('peds-wt').value);
+            const drugKey = document.getElementById('peds-drug').value;
+            const errBox = document.getElementById('peds-error');
+            const resBox = document.getElementById('peds-result');
+
+            if (!wt || wt < 2 || wt > 100) {
+                if (document.getElementById('peds-wt').value !== '') errBox.classList.remove('hidden');
+                resBox.classList.add('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            const protocols = {
+                amox_hd: { mgKgDay: 90, freq: 2, label: "q12h", maxSingle: 1000, concMg: 400, concMl: 5, concLabel: "400 mg / 5 mL susp", maxText: "2,000 mg/day (1,000 mg/dose)" },
+                augmentin: { mgKgDay: 90, freq: 2, label: "q12h", maxSingle: 1000, concMg: 600, concMl: 5, concLabel: "600 mg / 5 mL ES susp", maxText: "2,000 mg/day (amoxicillin component)" },
+                cefdinir: { mgKgDay: 14, freq: 2, label: "q12h", maxSingle: 300, concMg: 250, concMl: 5, concLabel: "250 mg / 5 mL susp", maxText: "600 mg/day (300 mg/dose)" },
+                cephalexin: { mgKgDay: 50, freq: 3, label: "q8h", maxSingle: 500, concMg: 250, concMl: 5, concLabel: "250 mg / 5 mL susp", maxText: "1,500–2,000 mg/day (500 mg/dose)" },
+                clinda: { mgKgDay: 30, freq: 3, label: "q8h", maxSingle: 450, concMg: 75, concMl: 5, concLabel: "75 mg / 5 mL soln", maxText: "1,350–1,800 mg/day (450 mg/dose)" },
+                ceftriaxone: { mgKgDay: 50, freq: 1, label: "q24h IV/IM", maxSingle: 2000, concMg: null, concMl: null, concLabel: "Parenteral IV/IM only", maxText: "2,000 mg/day (4,000 mg/day for meningitis)" }
+            };
+
+            const p = protocols[drugKey];
+            const rawSingle = (wt * p.mgKgDay) / p.freq;
+            const capped = rawSingle > p.maxSingle;
+            const finalSingle = Math.round(capped ? p.maxSingle : rawSingle);
+
+            document.getElementById('peds-regimen').innerText = `${finalSingle} mg ${p.label}`;
+            const capBadge = document.getElementById('peds-cap-badge');
+            if (capped) capBadge.classList.remove('hidden');
+            else capBadge.classList.add('hidden');
+
+            if (p.concMg) {
+                const ml = ((finalSingle / p.concMg) * p.concMl).toFixed(1);
+                document.getElementById('peds-liquid').innerText = `${ml} mL (${p.concLabel})`;
+            } else {
+                document.getElementById('peds-liquid').innerText = p.concLabel;
+            }
+            document.getElementById('peds-max').innerText = p.maxText;
+            resBox.classList.remove('hidden');
+        }
+
+        function calculateCrCl() {
+            const sex = document.getElementById('calc-sex').value;
+            const age = parseFloat(document.getElementById('calc-age').value);
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const scr = parseFloat(document.getElementById('calc-scr').value);
+            const errBox = document.getElementById('calc-error');
+
+            if (!age || !weight || !scr || age <= 0 || weight <= 0 || scr <= 0) {
+                errBox.classList.remove('hidden');
+                document.getElementById('calc-result').classList.add('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            let crcl = ((140 - age) * weight) / (72 * scr);
+            if (sex === 'female') crcl *= 0.85;
+
+            const rounded = Math.round(crcl);
+            document.getElementById('crcl-value').innerText = `${rounded} mL/min`;
+            // Auto-populate CrCl in Vancomycin tab for convenience
+            document.getElementById('vanco-crcl').value = rounded;
+            document.getElementById('vanco-wt').value = weight;
+            
+            let advice = "";
+            if (rounded < 15) {
+                advice = "<strong>End-Stage Renal Disease (&lt;15 mL/min):</strong> Avoid Nitrofurantoin. Major interval extensions required for Cefepime (1g q24h), Meropenem (500mg q24h), Pip-Tazo (2.25g q8-12h), and Vancomycin (dose by levels).";
+            } else if (rounded < 30) {
+                advice = "<strong>Severe Renal Impairment (15–29 mL/min):</strong> Contraindicated: Nitrofurantoin. Reduce dose/frequency for Cefepime, Meropenem, Pip-Tazo, Levofloxacin (750mg q48h), and TMP-SMX.";
+            } else if (rounded < 50) {
+                advice = "<strong>Moderate Renal Impairment (30–49 mL/min):</strong> Adjust Cefepime (2g q12h), Meropenem (1g q12h), Levofloxacin (500mg q24h), and Ciprofloxacin. Standard dosing for Ceftriaxone, Azithromycin, Doxycycline, and Linezolid.";
+            } else {
+                advice = "<strong>Normal / Mild Impairment (&ge;50 mL/min):</strong> Standard renal dosing applies. Note: If CrCl &gt;130 mL/min (Augmented Renal Clearance in ICU/trauma), consider extended-infusion beta-lactams.";
+            }
+
+            document.getElementById('crcl-advice').innerHTML = advice;
+            document.getElementById('calc-result').classList.remove('hidden');
+        }
+
+        function calculateVancomycin() {
+            const wt = parseFloat(document.getElementById('vanco-wt').value);
+            const crcl = parseFloat(document.getElementById('vanco-crcl').value);
+            const severity = document.getElementById('vanco-severity').value;
+            const errBox = document.getElementById('vanco-error');
+
+            if (!wt || !crcl || wt <= 0 || crcl <= 0) {
+                errBox.classList.remove('hidden');
+                document.getElementById('vanco-result').classList.add('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            // Round doses to nearest 250 mg
+            const round250 = (val) => Math.round(val / 250) * 250;
+
+            // Loading dose: 25 mg/kg standard, 30 mg/kg severe (cap at 3000 mg)
+            const loadFactor = severity === 'severe' ? 30 : 25;
+            const loadingDose = Math.min(3000, Math.max(1000, round250(wt * loadFactor)));
+
+            // Matzke Vancomycin Clearance estimation: CL_vanco (L/h) = (0.689 * CrCl + 3.66) * 0.06
+            const clVanco = (0.689 * crcl + 3.66) * 0.06;
+
+            // Target AUC24 = 500 mg*h/L -> Ideal Daily Dose = CL_vanco * 500
+            const idealDailyDose = clVanco * 500;
+
+            // Determine interval based on CrCl
+            let interval = 12;
+            if (crcl < 20) interval = 48;
+            else if (crcl < 40) interval = 24;
+            else if (crcl < 60) interval = 18;
+            else if (crcl >= 90 && wt >= 85) interval = 8;
+
+            const dosesPerDay = 24 / interval;
+            let singleMaintDose = round250(idealDailyDose / dosesPerDay);
+            singleMaintDose = Math.min(2000, Math.max(500, singleMaintDose));
+
+            const totalDailyDose = singleMaintDose * dosesPerDay;
+            const predictedAUC = Math.round(totalDailyDose / clVanco);
+
+            document.getElementById('vanco-load').innerText = `${loadingDose} mg`;
+            document.getElementById('vanco-maint').innerText = `${singleMaintDose} mg IV q${interval}h`;
+            document.getElementById('vanco-auc').innerText = `${predictedAUC} mg·h/L`;
+
+            let monText = "";
+            if (crcl < 20) {
+                monText = "Check random level 24h after loading dose; redose when level <15–20 mcg/mL.";
+            } else {
+                monText = `Obtain two steady-state levels (peak 1–2h post-infusion & trough prior to 4th dose) to calculate patient-specific Bayesian/trapezoidal AUC.`;
+            }
+            document.getElementById('vanco-monitoring').innerText = monText;
+            document.getElementById('vanco-result').classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            const banner = document.getElementById('timeout-complete');
+            if (allChecked) {
+                generateEHRNote();
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function generateEHRNote() {
+            const ind = document.getElementById('note-indication').value.trim() || "[Documented Infectious Indication]";
+            const reg = document.getElementById('note-regimen').value.trim() || "[Current Antimicrobial Regimen]";
+            const act = document.getElementById('note-action').value;
+
+            document.getElementById('ehr-note-text').value = 
+`ANTIMICROBIAL STEWARDSHIP 48-72H TIMEOUT NOTE:
+- Indication: ${ind}
+- Active Regimen Reviewed: ${reg}
+- Stewardship Intervention: ${act}.
+- Microbiology/cultures reviewed; renal function (CrCl) verified; duplicate spectrum excluded.`;
+        }
+
+        function resetChecklist() {
+            const checkboxes = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+            document.getElementById('note-indication').value = "";
+            document.getElementById('note-regimen').value = "";
+            document.getElementById('timeout-complete').classList.add('hidden');
+        }
+
+        function copyEHRNote() {
+            const textarea = document.getElementById('ehr-note-text');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            const btn = document.getElementById('copy-btn');
+            btn.innerHTML = `<i class="fa-solid fa-check mr-1"></i> Copied!`;
+            setTimeout(() => {
+                btn.innerHTML = `<i class="fa-regular fa-copy mr-1"></i> Copy EHR Note`;
+            }, 2000);
+        }
+
+        // Initialize views
+        renderGuidelines(guidelinesData);
+        renderAntibiogram();
+        renderPathogens('cre');
+        renderGenes('oxa48');
+        renderPGx();
+        renderAuditGrid();
+        generateEHRNote();
+        generateAuthNote();
+    </script>
+</body>
+</html>
