@@ -10,19 +10,10 @@
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; }
         body.rtl-mode { font-family: 'Cairo', 'Inter', sans-serif; }
-        .tab-active { background-color: #e0f2fe; color: #0284c7; font-weight: 600; border-left: 3px solid #0284c7; }
-        body.rtl-mode .tab-active { border-left: 0; border-right: 3px solid #0284c7; }
-        /* Hide scrollbar for clean vertical sidebar scrolling */
+        .tab-active { background-color: #e0f2fe; color: #0284c7; font-weight: 600; border-bottom: 2px solid #0284c7; }
+        /* Hide scrollbar for clean horizontal top toolbar scrolling */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        /* Force side-by-side desktop layout regardless of utility stylesheet order */
-        .app-shell { display: flex; flex-direction: column; width: 100%; }
-        .app-sidebar { width: 100%; flex-shrink: 0; }
-        .app-main { width: 100%; flex: 1 1 0%; min-width: 0; }
-        @media (min-width: 1024px) {
-            .app-shell { flex-direction: row; align-items: stretch; }
-            .app-sidebar { width: 16rem; }
-        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -30,9 +21,6 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center space-x-3 rtl:space-x-reverse">
-                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Toggle Menu">
-                    <i class="fa-solid fa-bars text-lg"></i>
-                </button>
                 <div class="bg-sky-600 text-white p-2.5 rounded-xl shadow-sm">
                     <i class="fa-solid fa-shield-virus text-xl"></i>
                 </div>
@@ -54,73 +42,72 @@
                 </span>
             </div>
         </div>
-    </header>
 
-    <!-- App Layout: Left Sidebar + Main Content -->
-    <div class="max-w-7xl mx-auto w-full flex-grow flex relative app-shell">
-        <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-20 hidden lg:hidden"></div>
-
-        <!-- Left Navigation Sidebar -->
-        <aside id="left-sidebar" class="app-sidebar fixed lg:static inset-y-0 left-0 rtl:left-auto rtl:right-0 z-30 w-64 bg-white border-r rtl:border-r-0 rtl:border-l border-slate-200 transform -translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0 transition-transform duration-200 ease-in-out flex-shrink-0 flex flex-col">
-            <div class="p-3.5 border-b border-slate-100 flex items-center justify-between lg:hidden">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Clinical Modules</span>
-                <button onclick="toggleSidebar()" class="p-1.5 text-slate-500 hover:text-slate-800 rounded-lg">
-                    <i class="fa-solid fa-xmark"></i>
+        <!-- Horizontal Top Navigation Toolbar -->
+        <nav aria-label="Primary Clinical Modules" class="bg-slate-50/90 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5">
+                <button type="button" onclick="scrollToolbar(-220)" aria-label="Scroll toolbar left" class="hidden sm:flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-sky-600 hover:border-sky-300 transition-colors shrink-0">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                </button>
+                <div id="top-toolbar-scroll" class="flex-grow flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-medium text-slate-600 whitespace-nowrap cursor-grab active:cursor-grabbing select-none">
+                    <button onclick="switchTab('guidelines')" id="tab-guidelines" class="px-3 py-2 rounded-lg flex items-center tab-active transition-colors shrink-0">
+                        <i class="fa-solid fa-book-medical mx-1.5"></i><span data-i18n="tabGuidelines">Empiric & Endemic</span>
+                    </button>
+                    <button onclick="switchTab('restricted')" id="tab-restricted" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-lock mx-1.5"></i><span data-i18n="tabRestricted">KSA Restricted List (CBAHI)</span>
+                    </button>
+                    <button onclick="switchTab('surgery')" id="tab-surgery" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-scalpel mx-1.5"></i><span data-i18n="tabSurgery">Surgical Prophylaxis</span>
+                    </button>
+                    <button onclick="switchTab('pathogens')" id="tab-pathogens" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-bacterium mx-1.5"></i><span data-i18n="tabPathogens">Bug-to-Drug (CRE/MDRO)</span>
+                    </button>
+                    <button onclick="switchTab('genomics')" id="tab-genomics" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-dna mx-1.5"></i><span data-i18n="tabGenomics">Genomics & Rapid PCR</span>
+                    </button>
+                    <button onclick="switchTab('antibiogram')" id="tab-antibiogram" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-table-cells mx-1.5"></i><span data-i18n="tabAntibiogram">Local Antibiogram</span>
+                    </button>
+                    <button onclick="switchTab('calculator')" id="tab-calculator" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-calculator mx-1.5"></i><span data-i18n="tabCalculator">Renal Dosing (CrCl)</span>
+                    </button>
+                    <button onclick="switchTab('vanco')" id="tab-vanco" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-vial mx-1.5"></i><span data-i18n="tabVanco">Vancomycin AUC/MIC</span>
+                    </button>
+                    <button onclick="switchTab('peds')" id="tab-peds" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-child-reaching mx-1.5"></i><span data-i18n="tabPeds">Pediatric Dosing</span>
+                    </button>
+                    <button onclick="switchTab('interactions')" id="tab-interactions" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-layer-group mx-1.5"></i><span data-i18n="tabInteractions">Duplicate & Safety Check</span>
+                    </button>
+                    <button onclick="switchTab('allergy')" id="tab-allergy" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-allergies mx-1.5"></i><span data-i18n="tabAllergy">PCN Allergy & PEN-FAST</span>
+                    </button>
+                    <button onclick="switchTab('ivpo')" id="tab-ivpo" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-pills mx-1.5"></i><span data-i18n="tabIvpo">IV-to-PO Switch</span>
+                    </button>
+                    <button onclick="switchTab('timeout')" id="tab-timeout" class="px-3 py-2 rounded-lg flex items-center hover:bg-white hover:text-sky-600 transition-colors shrink-0">
+                        <i class="fa-solid fa-stopwatch mx-1.5"></i><span data-i18n="tabTimeout">48h Timeout & Note</span>
+                    </button>
+                </div>
+                <button type="button" onclick="scrollToolbar(220)" aria-label="Scroll toolbar right" class="hidden sm:flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-sky-600 hover:border-sky-300 transition-colors shrink-0">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
             </div>
-            <nav class="p-3 space-y-1 text-xs text-slate-600 overflow-y-auto no-scrollbar flex-grow">
-                <div class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Guidelines & Formulary</div>
-                <button onclick="switchTab('guidelines')" id="tab-guidelines" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center tab-active transition-colors">
-                    <i class="fa-solid fa-book-medical w-5 text-center mx-1.5"></i><span data-i18n="tabGuidelines">Empiric & Endemic</span>
-                </button>
-                <button onclick="switchTab('restricted')" id="tab-restricted" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-lock w-5 text-center mx-1.5"></i><span data-i18n="tabRestricted">KSA Restricted List (CBAHI)</span>
-                </button>
-                <button onclick="switchTab('surgery')" id="tab-surgery" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-scalpel w-5 text-center mx-1.5"></i><span data-i18n="tabSurgery">Surgical Prophylaxis</span>
-                </button>
 
-                <div class="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Microbiology & Genomics</div>
-                <button onclick="switchTab('pathogens')" id="tab-pathogens" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-bacterium w-5 text-center mx-1.5"></i><span data-i18n="tabPathogens">Bug-to-Drug (CRE/MDRO)</span>
-                </button>
-                <button onclick="switchTab('genomics')" id="tab-genomics" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-dna w-5 text-center mx-1.5"></i><span data-i18n="tabGenomics">Genomics & Rapid PCR</span>
-                </button>
-                <button onclick="switchTab('antibiogram')" id="tab-antibiogram" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-table-cells w-5 text-center mx-1.5"></i><span data-i18n="tabAntibiogram">Local Antibiogram</span>
-                </button>
+            <!-- Interactive Drag Scrubber Bar -->
+            <div class="max-w-7xl mx-auto px-4 pb-1.5">
+                <div id="toolbar-drag-track" class="relative h-2 w-full bg-slate-200/80 rounded-full cursor-pointer select-none overflow-hidden" title="Drag or click to slide across toolbar tabs">
+                    <div id="toolbar-drag-thumb" class="h-full bg-sky-500 hover:bg-sky-600 rounded-full transition-colors cursor-grab active:cursor-grabbing" style="width: 25%; transform: translateX(0px);"></div>
+                </div>
+            </div>
+        </nav>
+    </header>
 
-                <div class="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Dosing & Safety Calculators</div>
-                <button onclick="switchTab('calculator')" id="tab-calculator" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-calculator w-5 text-center mx-1.5"></i><span data-i18n="tabCalculator">Renal Dosing (CrCl)</span>
-                </button>
-                <button onclick="switchTab('vanco')" id="tab-vanco" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-vial w-5 text-center mx-1.5"></i><span data-i18n="tabVanco">Vancomycin AUC/MIC</span>
-                </button>
-                <button onclick="switchTab('peds')" id="tab-peds" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-child-reaching w-5 text-center mx-1.5"></i><span data-i18n="tabPeds">Pediatric Dosing</span>
-                </button>
-                <button onclick="switchTab('interactions')" id="tab-interactions" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-layer-group w-5 text-center mx-1.5"></i><span data-i18n="tabInteractions">Duplicate & Safety Check</span>
-                </button>
-                <button onclick="switchTab('allergy')" id="tab-allergy" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-allergies w-5 text-center mx-1.5"></i><span data-i18n="tabAllergy">PCN Allergy & PEN-FAST</span>
-                </button>
-
-                <div class="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Stewardship Review</div>
-                <button onclick="switchTab('ivpo')" id="tab-ivpo" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-pills w-5 text-center mx-1.5"></i><span data-i18n="tabIvpo">IV-to-PO Switch</span>
-                </button>
-                <button onclick="switchTab('timeout')" id="tab-timeout" class="w-full text-left rtl:text-right px-3 py-2.5 rounded-lg flex items-center hover:bg-slate-100 hover:text-sky-600 transition-colors">
-                    <i class="fa-solid fa-stopwatch w-5 text-center mx-1.5"></i><span data-i18n="tabTimeout">48h Timeout & Note</span>
-                </button>
-            </nav>
-        </aside>
-
+    <!-- App Layout: Full-Width Main Content -->
+    <div class="max-w-7xl mx-auto w-full flex-grow flex flex-col">
         <!-- Main Content Area -->
-        <main class="app-main flex-grow px-4 sm:px-6 py-6 w-full min-w-0">
+        <main class="flex-grow px-4 sm:px-6 py-6 w-full">
             <!-- TAB 1: EMPIRIC & ENDEMIC GUIDELINES -->
             <section id="view-guidelines" class="space-y-6">
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
@@ -163,94 +150,94 @@
                             <p class="text-sm text-slate-500 mt-1" data-i18n="ksaSub">Aligned with WHO AWaRe & Saudi National Antimicrobial Stewardship Standards.</p>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <span class="font-bold text-amber-900 uppercase block mb-1.5"><i class="fa-solid fa-eye mr-1"></i>Tier 2: Controlled (48h Audit)</span>
-                            <p class="text-amber-800 mb-2">Initial dose dispensed; requires ASP/ID review within 48h:</p>
-                            <ul class="space-y-1 text-amber-900 font-medium">
-                                <li>&bull; Piperacillin-Tazobactam</li>
-                                <li>&bull; Cefepime / Ceftazidime</li>
-                                <li>&bull; Vancomycin IV / Teicoplanin</li>
-                                <li>&bull; Ciprofloxacin / Levofloxacin</li>
-                                <li>&bull; Ertapenem</li>
-                            </ul>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                            <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                                <span class="font-bold text-emerald-900 uppercase block mb-1.5"><i class="fa-solid fa-check-circle mr-1"></i>Tier 1: Unrestricted (Access)</span>
+                                <p class="text-emerald-800 mb-2">Routine clinical prescribing without pre-authorization:</p>
+                                <ul class="space-y-1 text-emerald-900 font-medium">
+                                    <li>&bull; Amoxicillin / Amoxicillin-Clavulanate</li>
+                                    <li>&bull; Cefazolin / Cephalexin</li>
+                                    <li>&bull; Ceftriaxone</li>
+                                    <li>&bull; Doxycycline / Azithromycin</li>
+                                    <li>&bull; Nitrofurantoin / TMP-SMX</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                                <span class="font-bold text-amber-900 uppercase block mb-1.5"><i class="fa-solid fa-eye mr-1"></i>Tier 2: Controlled (48h Audit)</span>
+                                <p class="text-amber-800 mb-2">Initial dose dispensed; requires ASP/ID review within 48h:</p>
+                                <ul class="space-y-1 text-amber-900 font-medium">
+                                    <li>&bull; Piperacillin-Tazobactam</li>
+                                    <li>&bull; Cefepime / Ceftazidime</li>
+                                    <li>&bull; Vancomycin IV / Teicoplanin</li>
+                                    <li>&bull; Ciprofloxacin / Levofloxacin</li>
+                                    <li>&bull; Ertapenem</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+                                <span class="font-bold text-rose-900 uppercase block mb-1.5"><i class="fa-solid fa-lock mr-1"></i>Tier 3: Restricted (ID Approval)</span>
+                                <p class="text-rose-800 mb-2">Requires Infectious Disease / ASP Pharmacist approval prior to release (1st stat dose allowed in septic shock):</p>
+                                <ul class="space-y-1 text-rose-900 font-medium">
+                                    <li>&bull; Meropenem / Imipenem-Cilastatin</li>
+                                    <li>&bull; Ceftazidime-Avibactam / Ceftolozane-Tazo</li>
+                                    <li>&bull; Colistin / Tigecycline</li>
+                                    <li>&bull; Linezolid / Daptomycin</li>
+                                    <li>&bull; Caspofungin / Voriconazole / Liposomal AmB</li>
+                                </ul>
+                            </div>
                         </div>
 
-                        <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl">
-                            <span class="font-bold text-rose-900 uppercase block mb-1.5"><i class="fa-solid fa-lock mr-1"></i>Tier 3: Restricted (ID Approval)</span>
-                            <p class="text-rose-800 mb-2">Requires Infectious Disease / ASP Pharmacist approval prior to release (1st stat dose allowed in septic shock):</p>
-                            <ul class="space-y-1 text-rose-900 font-medium">
-                                <li>&bull; Meropenem / Imipenem-Cilastatin</li>
-                                <li>&bull; Ceftazidime-Avibactam / Ceftolozane-Tazo</li>
-                                <li>&bull; Colistin / Tigecycline</li>
-                                <li>&bull; Linezolid / Daptomycin</li>
-                                <li>&bull; Caspofungin / Voriconazole / Liposomal AmB</li>
-                            </ul>
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
+                            <strong>CBAHI MM.41 / IPC Compliance Note:</strong> In life-threatening sepsis/septic shock, pharmacy releases the <strong>first stat dose immediately</strong> so administration within 1 hour is never delayed; formal ID pre-authorization must be completed within 24 hours.
                         </div>
                     </div>
 
-                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
-                        <strong>CBAHI MM.41 / IPC Compliance Note:</strong> In life-threatening sepsis/septic shock, pharmacy releases the <strong>first stat dose immediately</strong> so administration within 1 hour is never delayed; formal ID pre-authorization must be completed within 24 hours.
+                    <!-- ID Pre-Authorization Justification Builder -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-file-signature text-sky-600 mx-1.5"></i>ID Pre-Authorization Request</h3>
+                            <p class="text-xs text-slate-500 mt-1">Generate a structured justification note for Tier 3 restricted antimicrobials.</p>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Restricted Antimicrobial</label>
+                                <select id="auth-drug" onchange="generateAuthNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                                    <option value="Meropenem 1g IV q8h">Meropenem</option>
+                                    <option value="Ceftazidime-Avibactam 2.5g IV q8h">Ceftazidime-Avibactam</option>
+                                    <option value="Ceftolozane-Tazobactam 1.5-3g IV q8h">Ceftolozane-Tazobactam</option>
+                                    <option value="Colistin (CMS) 5mg CBA/kg load then maintenance">Colistin</option>
+                                    <option value="Linezolid 600mg IV/PO q12h">Linezolid</option>
+                                    <option value="Daptomycin 8-10mg/kg IV q24h">Daptomycin</option>
+                                    <option value="Tigecycline 100mg load then 50mg q12h">Tigecycline</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Clinical Justification</label>
+                                <select id="auth-reason" onchange="generateAuthNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                                    <option value="Confirmed ESBL / CRE / MDRO on culture & susceptibility">Confirmed MDRO / ESBL / CRE Culture</option>
+                                    <option value="Septic shock with prior ESBL/MDRO colonization (<90 days)">Septic Shock + Prior MDRO History</option>
+                                    <option value="Failure of first-line therapy after >=48-72h">Clinical Failure on First-Line Agent</option>
+                                    <option value="Severe beta-lactam / vancomycin intolerance or AKI">Contraindication / AKI to Standard Agent</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Culture / Lab Summary</label>
+                                <input type="text" id="auth-micro" oninput="generateAuthNote()" placeholder="e.g., Blood Cx: K. pneumoniae (OXA-48+)" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                        </div>
+
+                        <textarea id="auth-output" rows="5" readonly class="w-full p-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-700"></textarea>
+
+                        <button onclick="copyAuthNote()" id="copy-auth-btn" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 rounded-lg transition-colors">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy ID Approval Request
+                        </button>
                     </div>
                 </div>
+            </section>
 
-                <!-- ID Pre-Authorization Justification Builder -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-                    <h3 class="text-base font-bold text-slate-900">ID Pre-Authorization Request</h3>
-                    <p class="text-xs text-slate-500">Generate a structured approval summary for ID Consultant / ASP Pharmacist review.</p>
-
-                    <div class="space-y-3 text-xs">
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Restricted Agent Requested</label>
-                            <select id="auth-drug" onchange="generateAuthNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
-                                <option value="Meropenem 1g IV q8h">Meropenem</option>
-                                <option value="Ceftazidime-Avibactam 2.5g IV q8h">Ceftazidime-Avibactam (CRE)</option>
-                                <option value="Colistin (CMS) IV">Colistin (CRAB / CRE)</option>
-                                <option value="Linezolid 600mg IV/PO q12h">Linezolid</option>
-                                <option value="Daptomycin 8mg/kg IV q24h">Daptomycin</option>
-                                <option value="Tigecycline 100mg load then 50mg q12h">Tigecycline</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Clinical Justification</label>
-                            <select id="auth-reason" onchange="generateAuthNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
-                                <option value="Confirmed ESBL / CRE / MDRO on culture & susceptibility">Confirmed MDRO / ESBL / CRE Culture</option>
-                                <option value="Septic shock with prior ESBL/MDRO colonization (<90 days)">Septic Shock + Prior MDRO History</option>
-                                <option value="Failure of first-line therapy after >=48-72h">Clinical Failure on First-Line Agent</option>
-                                <option value="Severe beta-lactam / vancomycin intolerance or AKI">Contraindication / AKI to Standard Agent</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 mb-1">Culture / Lab Summary</label>
-                            <input type="text" id="auth-micro" oninput="generateAuthNote()" placeholder="e.g., Blood Cx: K. pneumoniae (OXA-48+)" class="w-full p-2 border border-slate-300 rounded-lg">
-                        </div>
-                    </div>
-
-                    <textarea id="auth-output" rows="5" readonly class="w-full p-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-700"></textarea>
-
-                    <button onclick="copyAuthNote()" id="copy-auth-btn" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 rounded-lg transition-colors">
-                        <i class="fa-regular fa-copy mr-1"></i> Copy ID Approval Request
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- NEW TAB: BUG-TO-DRUG PATHOGEN NAVIGATOR -->
-        <section id="view-pathogens" class="hidden space-y-6">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <div class="mb-5">
-                    <h2 class="text-lg font-bold text-slate-900" data-i18n="bugHeading">Targeted Pathogen Therapy (Bug-to-Drug)</h2>
-                    <p class="text-sm text-slate-500" data-i18n="bugSub">Select an identified organism from blood, urine, or sputum cultures to narrow therapy.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Organism Selector List -->
-                    <div class="space-y-2" id="pathogen-list">
-                        <!-- Populated by JS -->
-                    </div>
-
-                    <!-- Organism Details Panel -->
-                    <div id="pathogen-detail" class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-6">
-                        <!-- Populated by JS -->
+            <!-- NEW TAB: BUG-TO-DRUG PATHOGEN NAVIGATOR -->
                     </div>
                 </div>
             </div>
@@ -1447,23 +1434,131 @@
             }
         }
 
+        function scrollToolbar(offset) {
+            const scroller = document.getElementById('top-toolbar-scroll');
+            if (!scroller) return;
+            const dir = document.documentElement.dir === 'rtl' ? -1 : 1;
+            scroller.scrollBy({ left: offset * dir, behavior: 'smooth' });
+        }
+
+        function initToolbarDragBar() {
+            const scroller = document.getElementById('top-toolbar-scroll');
+            const track = document.getElementById('toolbar-drag-track');
+            const thumb = document.getElementById('toolbar-drag-thumb');
+            if (!scroller || !track || !thumb) return;
+
+            let isDraggingThumb = false;
+            let isDraggingStrip = false;
+            let startX = 0;
+            let startScrollLeft = 0;
+
+            function syncThumb() {
+                const trackWidth = track.clientWidth;
+                const maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+                const visibleRatio = Math.min(1, scroller.clientWidth / Math.max(1, scroller.scrollWidth));
+                const thumbWidth = Math.max(48, Math.round(trackWidth * visibleRatio));
+                const maxThumbMove = Math.max(0, trackWidth - thumbWidth);
+
+                thumb.style.width = `${thumbWidth}px`;
+                if (maxScroll <= 1) {
+                    thumb.style.transform = 'translateX(0px)';
+                    return;
+                }
+
+                const progress = Math.min(1, Math.max(0, Math.abs(scroller.scrollLeft) / maxScroll));
+                const movePx = progress * maxThumbMove;
+                const rtlSign = document.documentElement.dir === 'rtl' ? -1 : 1;
+                thumb.style.transform = `translateX(${movePx * rtlSign}px)`;
+            }
+
+            function scrubToClientX(clientX) {
+                const rect = track.getBoundingClientRect();
+                const thumbWidth = thumb.offsetWidth;
+                const maxThumbMove = Math.max(1, rect.width - thumbWidth);
+                const rawOffset = clientX - rect.left - thumbWidth / 2;
+                const clampedMove = Math.min(maxThumbMove, Math.max(0, rawOffset));
+                const ratio = clampedMove / maxThumbMove;
+                const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+                const rtlSign = document.documentElement.dir === 'rtl' ? -1 : 1;
+                scroller.scrollLeft = ratio * maxScroll * rtlSign;
+            }
+
+            // Click-and-drag directly on the tab row as well
+            scroller.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                isDraggingStrip = true;
+                startX = e.clientX;
+                startScrollLeft = scroller.scrollLeft;
+            });
+
+            thumb.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                isDraggingThumb = true;
+                startX = e.clientX;
+                startScrollLeft = scroller.scrollLeft;
+            });
+
+            track.addEventListener('mousedown', (e) => {
+                if (e.target === thumb) return;
+                scrubToClientX(e.clientX);
+                isDraggingThumb = true;
+                startX = e.clientX;
+                startScrollLeft = scroller.scrollLeft;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (isDraggingThumb) {
+                    const rect = track.getBoundingClientRect();
+                    const thumbWidth = thumb.offsetWidth;
+                    const maxThumbMove = Math.max(1, rect.width - thumbWidth);
+                    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+                    const dx = e.clientX - startX;
+                    const scrollDelta = (dx / maxThumbMove) * maxScroll;
+                    const rtlSign = document.documentElement.dir === 'rtl' ? -1 : 1;
+                    scroller.scrollLeft = startScrollLeft + scrollDelta * rtlSign;
+                } else if (isDraggingStrip) {
+                    const dx = e.clientX - startX;
+                    scroller.scrollLeft = startScrollLeft - dx;
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDraggingThumb = false;
+                isDraggingStrip = false;
+            });
+
+            // Touch support on the drag bar
+            thumb.addEventListener('touchstart', (e) => {
+                isDraggingThumb = true;
+                startX = e.touches[0].clientX;
+                startScrollLeft = scroller.scrollLeft;
+            }, { passive: true });
+
+            track.addEventListener('touchmove', (e) => {
+                if (!isDraggingThumb) return;
+                scrubToClientX(e.touches[0].clientX);
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                isDraggingThumb = false;
+            });
+
+            scroller.addEventListener('scroll', syncThumb, { passive: true });
+            window.addEventListener('resize', syncThumb);
+            syncThumb();
+        }
+
         function switchTab(tabName) {
             ['guidelines', 'restricted', 'pathogens', 'genomics', 'antibiogram', 'interactions', 'allergy', 'ivpo', 'calculator', 'vanco', 'peds', 'surgery', 'timeout'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.classList.remove('tab-active');
-                btn.classList.add('hover:bg-slate-100', 'hover:text-sky-600');
+                btn.classList.add('hover:bg-white', 'hover:text-sky-600');
             });
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tabName}`);
             activeBtn.classList.add('tab-active');
-            activeBtn.classList.remove('hover:bg-slate-100', 'hover:text-sky-600');
-
-            // Auto-close mobile drawer on selection
-            if (window.innerWidth < 1024) {
-                document.getElementById('left-sidebar').classList.add('-translate-x-full', 'rtl:translate-x-full');
-                document.getElementById('sidebar-backdrop').classList.add('hidden');
-            }
+            activeBtn.classList.remove('hover:bg-white', 'hover:text-sky-600');
         }
 
         function calcPenFast() {
@@ -1800,6 +1895,7 @@
         renderAuditGrid();
         generateEHRNote();
         generateAuthNote();
+        initToolbarDragBar();
     </script>
 </body>
 </html>
