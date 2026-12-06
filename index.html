@@ -250,8 +250,6 @@
                         </div>
                         <p class="text-sm text-slate-500 mt-1" data-i18n="genSub">Select a detected resistance gene marker to guide immediate targeted therapy before phenotypic MICs return.</p>
                     </div>
-                        <p class="text-sm text-slate-500 mt-1">Select a detected resistance gene marker to guide immediate targeted therapy before phenotypic MICs return.</p>
-                    </div>
 
                     <!-- Gene Selector Pills -->
                     <div class="flex flex-wrap gap-2" id="gene-selector-pills">
@@ -273,6 +271,29 @@
 
                     <div class="space-y-3 text-xs">
                         <div>
+                            <label class="block font-bold text-slate-700 mb-1">Select Patient Genotype / Phenotype</label>
+                            <select id="pgx-select" onchange="renderPGx()" class="w-full p-2.5 border border-slate-300 rounded-lg bg-white text-xs font-medium">
+                                <option value="g6pd">G6PD Deficiency (High Prevalence in KSA)</option>
+                                <option value="cyp2c19_rapid">CYP2C19 Rapid / Ultrarapid Metabolizer (*17)</option>
+                                <option value="cyp2c19_poor">CYP2C19 Poor Metabolizer (*2/*3)</option>
+                                <option value="mtrnr1">MT-RNR1 m.1555A&gt;G (Aminoglycoside Deafness)</option>
+                                <option value="hlab5701">HLA-B*57:01 Positive (Hypersensitivity)</option>
+                            </select>
+                        </div>
+
+                        <div id="pgx-output" class="p-4 rounded-xl border space-y-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: LOCAL ANTIBIOGRAM -->
+        <section id="view-antibiogram" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
                         <h2 class="text-lg font-bold text-slate-900" data-i18n="antiHeading">Institutional Antibiogram (% Susceptible)</h2>
                         <p class="text-sm text-slate-500" data-i18n="antiSub">Color-coded cumulative susceptibility data to guide empiric selection before cultures return.</p>
                     </div>
@@ -506,8 +527,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900" data-i18n="vancoHeading">Vancomycin Empiric & AUC<sub>24</sub>/MIC Estimator</h2>
-                        <p class="text-sm text-slate-500" data-i18n="vancoSub">ASHP/IDSA 2020 Guideline-aligned targeting AUC<sub>24</sub>/MIC of 400–600 mg&middot;h/L (assuming MIC = 1 mg/L).</p>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Biological Sex</label>
+                        <select id="calc-sex" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white">
+                            <option value="male">Male</option>
+                            <option value="female">Female (x0.85 factor)</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Age (Years)</label>
@@ -543,8 +567,8 @@
             <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-3xl mx-auto">
                 <div class="flex flex-wrap justify-between items-start gap-2 mb-5">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Vancomycin Empiric & AUC<sub>24</sub>/MIC Estimator</h2>
-                        <p class="text-sm text-slate-500">ASHP/IDSA 2020 Guideline-aligned targeting AUC<sub>24</sub>/MIC of 400–600 mg&middot;h/L (assuming MIC = 1 mg/L).</p>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="vancoHeading">Vancomycin Empiric & AUC<sub>24</sub>/MIC Estimator</h2>
+                        <p class="text-sm text-slate-500" data-i18n="vancoSub">ASHP/IDSA 2020 Guideline-aligned targeting AUC<sub>24</sub>/MIC of 400–600 mg&middot;h/L (assuming MIC = 1 mg/L).</p>
                     </div>
                     <span class="text-xs font-semibold bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-full border border-indigo-200">
                         Population PK (Matzke)
@@ -734,6 +758,75 @@
                     </div>
                     <button onclick="resetChecklist()" class="text-xs text-sky-600 hover:underline font-medium" data-i18n="resetBtn">Reset Form</button>
                 </div>
+
+                <!-- Dynamic Note Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Documented Indication</label>
+                        <input type="text" id="note-indication" oninput="generateEHRNote()" placeholder="e.g., CAP, Complicated UTI" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Current Active Regimen</label>
+                        <input type="text" id="note-regimen" oninput="generateEHRNote()" placeholder="e.g., Ceftriaxone + Vanco" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Stewardship Action</label>
+                        <select id="note-action" onchange="generateEHRNote()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+                            <option value="Continue targeted therapy; duration defined">Continue Targeted Therapy</option>
+                            <option value="De-escalated broad-spectrum agent per culture">De-escalate Broad-Spectrum</option>
+                            <option value="Converted from IV to PO formulation">IV-to-PO Switch</option>
+                            <option value="Discontinued antimicrobials (no bacterial infection / course complete)">Discontinue Therapy</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-3" id="checklist-items">
+                    <label class="flex items-start p-4 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="mt-1 h-4 w-4 text-sky-600 rounded border-slate-300">
+                        <div class="mx-3">
+                            <span class="block text-sm font-semibold text-slate-800">1. Indication & Source Control</span>
+                            <span class="block text-xs text-slate-500">Is there a confirmed bacterial infection? Have abscesses been drained or infected lines removed?</span>
+                        </div>
+                    </label>
+                    <label class="flex items-start p-4 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="mt-1 h-4 w-4 text-sky-600 rounded border-slate-300">
+                        <div class="mx-3">
+                            <span class="block text-sm font-semibold text-slate-800">2. Culture & Molecular De-escalation</span>
+                            <span class="block text-xs text-slate-500">Can broad-spectrum therapy (e.g., Vancomycin, Meropenem) be narrowed based on 48h cultures or PCR?</span>
+                        </div>
+                    </label>
+                    <label class="flex items-start p-4 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="mt-1 h-4 w-4 text-sky-600 rounded border-slate-300">
+                        <div class="mx-3">
+                            <span class="block text-sm font-semibold text-slate-800">3. IV-to-PO Switch & Defined Stop Date</span>
+                            <span class="block text-xs text-slate-500">Is the patient clinically stable for oral step-down, and is an exact stop date documented?</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Generated EHR Note Output -->
+                <div id="timeout-complete" class="mt-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wide text-emerald-800"><i class="fa-solid fa-file-medical mx-1"></i> Generated EHR Progress Note</span>
+                        <button onclick="copyEHRNote()" id="copy-btn" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fa-regular fa-copy mx-1"></i> Copy EHR Note
+                        </button>
+                    </div>
+                    <textarea id="ehr-note-text" rows="5" readonly class="w-full p-2.5 text-xs font-mono bg-white border border-emerald-200 rounded-lg text-slate-700 focus:outline-none"></textarea>
+                </div>
+
+                <!-- Bilingual Saudi Patient Discharge Counseling -->
+                <div class="mt-6 p-4 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-950 space-y-2">
+                    <div class="font-bold text-sky-900"><i class="fa-solid fa-comment-medical mx-1.5"></i>Saudi MOH Patient Discharge Counseling (تثقيف المريض عند الخروج):</div>
+                    <p dir="rtl" class="text-right leading-relaxed font-medium text-slate-800">
+                        &bull; التزم بإكمال الجرعة والمدة المحددة للمضاد الحيوي حتى لو شعرت بالتحسن.<br>
+                        &bull; لا تشارك المضاد الحيوي مع أفراد الأسرة، ولا تطلب مضادات حيوية بدون وصفة طبية التزاماً بأنظمة وزارة الصحة السعودية.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400" data-i18n="footerText">
         AMS Pro Clinical Companion (KSA Edition) &bull; Correlate with local hospital antibiograms and Saudi MOH guidelines.
     </footer>
