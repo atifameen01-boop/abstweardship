@@ -238,25 +238,25 @@
             </section>
 
             <!-- NEW TAB: BUG-TO-DRUG PATHOGEN NAVIGATOR -->
+            <section id="view-pathogens" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="bugHeading">Targeted Pathogen Therapy (Bug-to-Drug)</h2>
+                        <p class="text-sm text-slate-500 mt-1" data-i18n="bugSub">Select an identified organism from blood, urine, or sputum cultures to narrow therapy.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div id="pathogen-list" class="space-y-2.5">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div id="pathogen-detail" class="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-5">
+                            <!-- Populated by JS -->
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- NEW TAB: GENOMICS & MOLECULAR STEWARDSHIP -->
-        <section id="view-genomics" class="hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Left/Main: Rapid PCR Resistance Gene Decoder -->
-                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-lg font-bold text-slate-900" data-i18n="genHeading">Rapid PCR Resistance Gene Decoder</h2>
-                            <span class="text-[11px] font-semibold bg-indigo-50 text-indigo-800 px-2.5 py-0.5 rounded-full border border-indigo-200">BioFire BCID2 / Xpert Carba-R</span>
-                        </div>
-                        <p class="text-sm text-slate-500 mt-1" data-i18n="genSub">Select a detected resistance gene marker to guide immediate targeted therapy before phenotypic MICs return.</p>
-                    </div>
-
-                    <!-- Gene Selector Pills -->
+            <!-- NEW TAB: GENOMICS & MOLECULAR STEWARDSHIP -->
                     <div class="flex flex-wrap gap-2" id="gene-selector-pills">
                         <!-- Populated by JS -->
                     </div>
@@ -1550,48 +1550,20 @@
 
         function switchTab(tabName) {
             ['guidelines', 'restricted', 'pathogens', 'genomics', 'antibiogram', 'interactions', 'allergy', 'ivpo', 'calculator', 'vanco', 'peds', 'surgery', 'timeout'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.add('hidden');
+                const viewEl = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
-                btn.classList.remove('tab-active');
-                btn.classList.add('hover:bg-white', 'hover:text-sky-600');
+                if (viewEl) viewEl.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('hover:bg-white', 'hover:text-sky-600');
+                }
             });
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeView = document.getElementById(`view-${tabName}`);
             const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.add('tab-active');
-            activeBtn.classList.remove('hover:bg-white', 'hover:text-sky-600');
-        }
-
-        function calcPenFast() {
-            let score = 0;
-            if (document.getElementById('pf-five').checked) score += 2;
-            if (document.getElementById('pf-anaphylaxis').checked) score += 2;
-            if (document.getElementById('pf-treatment').checked) score += 1;
-
-            document.getElementById('pf-score').innerText = score;
-            const resBox = document.getElementById('penfast-result');
-            const badge = document.getElementById('pf-badge');
-            const rec = document.getElementById('pf-recommendation');
-
-            if (score === 0) {
-                resBox.className = "p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900";
-                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-200 text-emerald-900";
-                badge.innerText = "Very Low Risk (<1%)";
-                rec.innerText = "Very low risk of positive penicillin allergy test. Consider direct amoxicillin challenge or standard beta-lactam therapy per institutional protocol.";
-            } else if (score <= 2) {
-                resBox.className = "p-4 rounded-lg bg-sky-50 border border-sky-200 text-sky-900";
-                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-sky-200 text-sky-900";
-                badge.innerText = "Low Risk (~5%)";
-                rec.innerText = "Low risk. Non-cross-reactive cephalosporins (e.g., Cefazolin, Ceftriaxone, Cefepime) are safe. Candidate for observed oral challenge.";
-            } else if (score === 3) {
-                resBox.className = "p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-900";
-                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-amber-200 text-amber-900";
-                badge.innerText = "Moderate Risk (~20%)";
-                rec.innerText = "Moderate risk. Avoid penicillins; use structurally dissimilar cephalosporins (Cefazolin/Ceftriaxone) or refer for formal allergy skin testing.";
-            } else {
-                resBox.className = "p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-900";
-                badge.className = "text-xs font-bold px-2.5 py-0.5 rounded bg-rose-200 text-rose-900";
-                badge.innerText = "High Risk (>50%)";
-                rec.innerText = "High risk of true allergy. Avoid penicillins. If SCAR (SJS/TEN/DRESS), strictly avoid ALL beta-lactams and use non-beta-lactam alternatives.";
+            if (activeView) activeView.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('hover:bg-white', 'hover:text-sky-600');
             }
         }
 
